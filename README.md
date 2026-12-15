@@ -29,3 +29,12 @@ Change personal copy directly in the HTML. When replacing a certificate, update 
 Images and fonts are served locally. The sky uses perspective projection and suspends outside the hero. The video loads close to the viewport, and motion respects the operating system's reduced motion setting. Audio is opt-in. Use the keyboard to check menu links, expandable skills, project navigation and modal focus.
 
 Font licenses for DM Sans, DM Mono and Manrope are included in `assets/fonts/`. Artwork, portrait, résumé and personal records are for this portfolio.
+
+## Code walkthrough
+
+1. Start in `index.html` with the header and the section IDs. Every menu link targets a real section. Follow the project links into the two files in `projects/`.
+2. Read `styles/base.css` for the shared colours, type, header and buttons. Then open `styles/home.css` and `styles/project.css` for page-specific layouts.
+3. Open `scripts/site.js` to trace a click from the mobile menu, a credential row or the résumé link. The two kinds of previews share one native dialog.
+4. Open `scripts/sky.js` to see how the screen coordinates are computed from camera depth and the cursor. The Orbit artwork is a separate muted video with independent playback controls.
+5. Review `styles/motion.css` for the doors, disclosure transitions and reduced motion rules.
+6. Run `python3 tests/check.py`, `node --check scripts/site.js` and `node --check scripts/sky.js`. The Python tests validate local paths, landmarks, IDs, metadata and media. They do not contact external sites.

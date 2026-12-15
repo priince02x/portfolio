@@ -13,7 +13,23 @@
     bar.classList.toggle('expanded', open);
     menu.setAttribute('aria-expanded', String(open));
   }
-  menu.addEventListener('click', () => setMenu(!bar.classList.contains('expanded')));
+  menu.addEventListener('click', event => {
+    const opening = !bar.classList.contains('expanded');
+    setMenu(opening);
+    if (opening && event.detail === 0) links[0].focus({preventScroll:true});
+  });
+  // On mobile the toggle follows the links in the DOM. Keep Tab order predictable.
+  bar.addEventListener('keydown', event => {
+    if (!bar.classList.contains('expanded') || event.key !== 'Tab') return;
+    if (event.shiftKey && event.target === links[0]) {
+      event.preventDefault();
+      setMenu(false);
+      menu.focus();
+    } else if (event.target === links.at(-1) && !event.shiftKey) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
   document.addEventListener('click', event => {
     if (!bar.contains(event.target) || event.target.closest('a')) setMenu(false);
   });
@@ -29,7 +45,7 @@
   matchMedia('(max-width:900px)').addEventListener('change', () => setMenu(false));
 
   const anchors = home ? links.map(link => $(link.hash)) : [];
-  let current = -1;
+  let current = -2;
   function updateHeader() {
     bar.classList.toggle('scrolled', scrollY > 28);
     if (!home) return;
@@ -226,6 +242,7 @@
   }
   function videoControl() {
     const playing = !video.paused;
+    if (!playing) video.style.transform = '';
     toggle.classList.toggle('playing', playing);
     toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
   }
@@ -246,7 +263,7 @@
   new MutationObserver(syncVideo).observe(dialog, {attributes:true, attributeFilter:['open']});
 
   poster.addEventListener('pointermove', event => {
-    if (!finePointer.matches || reduced.matches) return;
+    if (!finePointer.matches || reduced.matches || video.paused) return;
     const box = poster.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5;
     const y = (event.clientY - box.top) / box.height - .5;

@@ -1,5 +1,5 @@
 .case-intro {padding: calc(var(--bar) + clamp(3.5rem,7vw,8rem)) 0 clamp(2.5rem,5vw,6rem)}
-.case-intro h1 {font-size:clamp(3.2rem,7.8vw,9rem); letter-spacing:-.075em}
+.case-intro h1 {font-size:clamp(3.2rem,7.35vw,9rem); letter-spacing:-.048em; word-spacing:.038em}
 .case-intro h1+p {max-width:47ch; font-size:clamp(1.16rem,1.8vw,1.62rem); letter-spacing:-.022em; color:var(--text); margin:1.65rem 0 2.2rem}
 .case-page {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#0f255159,transparent),var(--bg)}
 .case-cover {width:100%; border-radius:1.25rem; border:1px solid var(--line)}

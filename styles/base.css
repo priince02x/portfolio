@@ -55,9 +55,9 @@ button, a, summary {touch-action: manipulation; -webkit-tap-highlight-color: tra
 :focus-visible {outline: 3px solid #91c2ff; outline-offset: 6px; border-radius: 4px}
 a, button {transition: color .24s, border-color .24s, background .24s, transform .24s, box-shadow .24s}
 h1, h2, h3 {font-family: var(--heading); font-weight: 700; color: var(--ink); text-wrap: balance}
-h1, h2 {line-height: 1.08; letter-spacing: -.06em}
+h1, h2 {line-height: 1.08; letter-spacing: -.045em}
 h2 {font-size: clamp(2.45rem, 5.05vw, 5.35rem)}
-h3 {font-size: clamp(1.24rem, 1.75vw, 1.75rem); line-height: 1.25; letter-spacing: -.035em}
+h3 {font-size: clamp(1.24rem, 1.75vw, 1.75rem); line-height: 1.25; letter-spacing: -.03em}
 h1 b, h2 b, .orbit b {font: inherit; color: var(--blue)}
 .icon {width: 1.22em; height: 1.22em; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0}
 .skip {position: fixed; z-index: 99; left: 1rem; top: 1rem; padding: .8em 1em; background: white; border-radius: .5rem; color: black; transform: translateY(-160%)}
@@ -128,7 +128,7 @@ h1 b, h2 b, .orbit b {font: inherit; color: var(--blue)}
   .mobile-toggle {display:inline-flex}
   .mobile-toggle:not([aria-expanded="true"]) .icon:last-child, .mobile-toggle[aria-expanded="true"] .icon:first-child {display:none}
   .nav {display: none; position:absolute; top:100%; left:0; right:0; padding: .8rem var(--gutter) 2rem; background:#05080ffb; border-bottom:1px solid var(--line); box-shadow:0 30px 50px #0005}
-  .expanded .nav {display:grid; gap:0}
+  .expanded .nav {display:grid; gap:0; max-height:calc(100dvh - var(--bar)); overflow:auto}
   .nav a {font:700 1.52rem var(--heading); padding:.9rem 0; border-bottom:1px solid var(--line)}
   .nav a[aria-current] {color:var(--ice)}
   .nav a::after {display:none}
