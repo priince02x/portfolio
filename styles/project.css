@@ -1,0 +1,28 @@
+.case-intro {padding: calc(var(--bar) + clamp(3.5rem,7vw,8rem)) 0 clamp(2.5rem,5vw,6rem)}
+.case-intro h1 {font-size:clamp(3.2rem,7.8vw,9rem); letter-spacing:-.075em}
+.case-intro h1+p {max-width:47ch; font-size:clamp(1.16rem,1.8vw,1.62rem); letter-spacing:-.022em; color:var(--text); margin:1.65rem 0 2.2rem}
+.case-page {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#0f255159,transparent),var(--bg)}
+.case-cover {width:100%; border-radius:1.25rem; border:1px solid var(--line)}
+.facts {display:grid; grid-template-columns:.65fr 1fr 1.3fr; gap:2.2rem; padding-block:3.5rem}
+dt {color:var(--ice); font:.8rem var(--mono); text-transform:uppercase; letter-spacing:.09em; margin-bottom:1rem}
+dd {font-size:1.13rem}
+.story {display:grid; grid-template-columns:1fr 1.3fr; gap:3rem; border-top:1px solid var(--line); padding-block:clamp(3.5rem,6.5vw,7rem)}
+.story h2 {font-size:clamp(2rem,3.4vw,3.8rem); max-width:15ch}
+.story p {font-size:clamp(1.07rem,1.4vw,1.35rem); line-height:1.68; color:var(--text); max-width:54ch}
+.story p+p, .story .under {margin-top:1.5rem}
+.journey section+section {margin-top:2.1rem}
+.journey h3 {margin-bottom:.6rem}
+.next-project a {display:flex; align-items:center; background:#090d16; border:1px solid var(--line); border-radius:1.1rem; margin-bottom:var(--gap); overflow:hidden}
+.next-project img {width:45%}
+.next-project span {padding:1.75rem 5%; font:700 clamp(1.5rem,3vw,3.7rem)/1.1 var(--heading); letter-spacing:-.055em}
+.next-project a:hover {border-color:#7196db}
+@media(max-width:800px) {
+  .facts, .story {grid-template-columns:1fr; gap:1.7rem}
+  .facts {padding-block:2.4rem}
+  dt {margin-bottom:.6rem}
+  .next-project a {display:block}
+  .next-project img {width:100%}
+  .next-project span {display:block}
+  .case-intro h1 {font-size:clamp(2.7rem,11.7vw,5rem)}
+  .next-project small {margin-bottom:.65rem}
+}
