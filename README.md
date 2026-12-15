@@ -1,2 +1,31 @@
-# portfolio
-Prince Kumar Patel — software development and data science portfolio
+# Prince Kumar Patel
+
+Personal portfolio for a computer science and data science student in Kolkata. The site is plain semantic HTML, CSS and browser JavaScript. It has no build step or runtime dependencies.
+
+## Run locally
+
+1. Clone the repository and open its root directory.
+2. Run `python3 -m http.server 8000` or `py -m http.server 8000` on Windows.
+3. Open http://localhost:8000 in a browser.
+
+## Project layout
+
+- `index.html` contains the homepage, contact links and credential records.
+- `projects/` contains the two project pages.
+- `styles/` holds the design system, section layouts, responsive rules and motion styles.
+- `scripts/` handles navigation, dialogs, media playback and the interactive sky.
+- `assets/` contains the web fonts, original visual direction, certificates, résumé and motion assets.
+
+## Deploy
+
+Serve the repository root on a static host with HTTPS. On Vercel choose Other, leave the build command empty and use the project root as the output directory. For GitHub Pages use the root of the main branch. Check the site's visibility before publishing. Links are relative so the site also works under a repository subpath.
+
+## Maintain
+
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the résumé dialog in sync. Replace the next-project artwork only when a project is ready to share.
+
+## Accessibility and performance
+
+Images and fonts are served locally. The sky uses perspective projection and suspends outside the hero. The video loads close to the viewport, and motion respects the operating system's reduced motion setting. Audio is opt-in. Use the keyboard to check menu links, expandable skills, project navigation and modal focus.
+
+Font licenses for DM Sans, DM Mono and Manrope are included in `assets/fonts/`. Artwork, portrait, résumé and personal records are for this portfolio.
