@@ -1,36 +1,99 @@
-// Run with node --test tests/sky.test.js. No network or browser dependencies.
+// Run with node --test tests/*.test.js. No network or browser dependencies.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const {localHour, lighting} = require('../scripts/clock');
+const {format, lighting, solar, watch} = require('../scripts/clock');
+const zones = require('../scripts/zones');
 
-test('same UTC instant, different visitor clocks including a half-hour zone', () => {
+const kolkata = zones.lookup('Asia/Kolkata');
+const india = (t,day='2026-12-16') => new Date(day+'T'+t+'+05:30');
+
+test('all browser time zones and their common aliases have regional coordinates', () => {
+  assert.deepEqual(zones.lookup('Asia/Calcutta'),kolkata);
+  assert.equal(kolkata.name,'Kolkata');
+  assert.equal(zones.lookup('Etc/UTC'), null);
+  assert.ok(Number.isFinite(lighting(new Date(),null)));
+  for (const id of Intl.supportedValuesOf('timeZone')) {
+    const place=zones.lookup(id);
+    assert.ok(place && Math.abs(place.lat)<=90 && Math.abs(place.lon)<=180,id);
+  }
+});
+test('one instant, local clocks and sun positions on three continents', () => {
   const old = process.env.TZ;
   try {
     const time = new Date('2026-12-16T06:30:00Z');
     for (const [zone,hour,scene] of [
-      ['Asia/Kolkata',12,1], ['America/New_York',1.5,3],
-      ['America/Los_Angeles',22.5,3], ['Asia/Tokyo',15.5,1]
+      ['Asia/Kolkata','12:00:00',1], ['America/New_York','01:30:00',3],
+      ['America/Los_Angeles','22:30:00',3], ['Asia/Tokyo','15:30:00',1]
     ]) {
       process.env.TZ=zone;
-      assert.equal(localHour(time),hour);
-      assert.equal(lighting(localHour(time)),scene);
+      assert.equal(format(time),hour);
+      assert.equal(Math.round(lighting(time,zones.lookup(zone)))%4,scene);
     }
   } finally {
     if (old === undefined) delete process.env.TZ;
     else process.env.TZ=old;
   }
 });
-test('sunrise, daylight, sunset and midnight with continuous transitions', () => {
-  assert.deepEqual([7,12,18,0].map(lighting),[0,1,2,3]);
-  let last=lighting(0);
+test('18:41:59 turns to 18:42:00 on the boundary, then instantly catches up on resume', () => {
+  const page = new EventTarget(), host = new EventTarget();
+  let now = new Date(2026,11,16,18,41,59,712).getTime();
+  let delay, tick, label;
+  host.setTimeout=(fn,ms)=>{tick=fn;delay=ms;return 1;};
+  host.clearTimeout=()=>{tick=null;};
+  watch(d=>{label=format(d);},page,host,()=>now);
+  assert.equal(label,'18:41:59');
+  assert.equal(delay,288);
+  now+=delay;
+  tick();
+  assert.equal(label,'18:42:00');
+  now+=41932;
+  tick();
+  assert.equal(label,'18:42:41');
+  assert.equal(delay,68);
+  page.hidden=true;
+  page.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(tick,null);
+  now=new Date(2026,11,17,0,0,0,112).getTime();
+  page.hidden=false;
+  page.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(label,'00:00:00');
+  for(const event of ['focus','pageshow','online']){
+    now+=61000;
+    host.dispatchEvent(new Event(event));
+    assert.equal(label,format(new Date(now)));
+    assert.equal(delay,888);
+  }
+});
+test('Kolkata winter sunset and the reported 18:42 night regression', () => {
+  const phase = t => lighting(india(t),kolkata);
+  assert.ok(Math.abs(solar(india('16:55'),kolkata).altitude+.833)<.4);
+  assert.ok(phase('06:10')<.05);
+  assert.equal(phase('12:00'),1);
+  assert.ok(Math.abs(phase('16:55')-2)<.05);
+  assert.ok(phase('17:10')>2.5);
+  for(const t of ['17:30','18:41','18:42','23:59','00:00'])assert.equal(phase(t),3);
+});
+test('season and coordinates affect the same clock reading, including polar day and night', () => {
+  const summer = india('18:42','2026-06-21');
+  assert.ok(lighting(summer,kolkata)<3);
+  const delhi = {lat:28.6,lon:77.2};
+  assert.ok(lighting(summer,delhi)<1.5);
+  assert.equal(lighting(india('18:42'),delhi),3);
+  const highNorth = {lat:87,lon:12};
+  assert.equal(lighting(summer,highNorth),1);
+  assert.equal(lighting(india('12:00'),highNorth),3);
+});
+test('continuous changes through dawn, dusk and the 3→0 wrap', () => {
+  const start = india('00:00','2028-02-29').getTime();
+  let last = lighting(new Date(start),kolkata);
   for(let minute=1;minute<=1440;minute++){
-    const x=lighting(minute/60);
+    const x=lighting(new Date(start+minute*60000),kolkata);
     const step=Math.abs(x-last);
-    assert.ok(x>=0 && x<4 && Math.min(step,4-step)<.021);
+    assert.ok(x>=0 && x<4 && Math.min(step,4-step)<.08);
     last=x;
   }
-  assert.equal(last,lighting(0));
+  assert.equal(last,3);
 });
 
 const rgb = hex => hex.match(/../g).map(pair=>parseInt(pair,16));

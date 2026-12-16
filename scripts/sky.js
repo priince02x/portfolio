@@ -3,16 +3,17 @@
   const $ = selector => document.querySelector(selector);
   const frame = $('.scenery'), canvas = $('#sky'), hit = $('.sky-drag');
   const ctx = canvas.getContext('2d');
-  if (!ctx || !('ResizeObserver' in window)) { hit.hidden = true; return; }
   const control = $('.time-control'), toggle = $('.local-time');
   const choices = $('#time-choices'), label = $('#mode-label'), clock = $('[data-clock]');
+  const conditions = $('.conditions'), locationButton = $('#weather-location');
   const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos;
   const clamp = v => Math.min(1, Math.max(0,v));
   const wrap = x => ((x%4)+4)%4;
   const weight = (n,i) => Math.max(0,1-Math.abs(wrap(n-i+2)-2));
-  const nowPhase = () => SkyClock.lighting(SkyClock.localHour(new Date()));
   const slow = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
-  let mode='auto', phase=nowPhase(), goal=phase, invalidate=()=>{};
+  const weather = SkyWeather.tracker(SkyZones, () => update(new Date()));
+  let mode='auto', phase=SkyClock.lighting(new Date(),weather.state.place), goal=phase;
+  let report=null, invalidate=showLandscape, lastMinute='';
   const plates=[0,1,2,3].map(i=>{
     const img=new Image();
     img.className='terrain';
@@ -23,42 +24,99 @@
     frame.insertBefore(img,canvas);
     return img;
   });
-  function clockTick(){
-    const now=new Date();
-    clock.dateTime=now.toISOString();
-    clock.textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    goal=mode==='auto'?SkyClock.lighting(SkyClock.localHour(now)):Number(mode);
-    toggle.title=mode==='auto'?'Automatic · Your local time':'Preview · '+label.textContent;
-    toggle.setAttribute('aria-label','Choose sky lighting. '+toggle.title+(clock.hidden?'':' '+clock.textContent));
-    if(Motion.paused) phase=goal;
+
+  function blend(value) {
+    const i=Math.floor(value);
+    for(let k=0;k<4;k++){
+      plates[k].style.zIndex=(k===i?'0':'1');
+      plates[k].style.opacity=k===i?'1':String(weight(value,k));
+    }
+  }
+  // Keep the correct landscape and working controls even without 3D textures.
+  function showLandscape() {
+    phase=goal;
+    blend(phase);
+  }
+  const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+  function displayConditions(){
+    const {place,status,local,locating,geoError} = weather.state;
+    const light = ['Sunrise','Daylight','Sunset','Night'][Math.round(goal)%4];
+    const area = !place ? 'Device time' : local ? place.name : place.name+' · Time zone estimate';
+    const action = locating ? 'Locating…' : local ? 'Use time zone' : 'Use my location';
+    setText($('#sky-state'), [light,report?.kind || status].filter(Boolean).join(' · '));
+    setText($('#weather-area'), [geoError,area].filter(Boolean).join(' · '));
+    locationButton.hidden=!navigator.geolocation;
+    if (locationButton.getAttribute('aria-label')!==action) {
+      setText(locationButton.querySelector('span'),action);
+      locationButton.setAttribute('aria-label',action);
+      locationButton.setAttribute('aria-disabled',String(locating));
+    }
+  }
+  function update(now,resuming=false) {
+    if(document.hidden)return;
+    const auto=mode==='auto';
+    const value=SkyClock.format(now);
+    if (auto) {
+      clock.dateTime=now.toISOString();
+      setText(clock,value);
+    }
+    const minute=value.slice(0,5);
+    if (lastMinute!==minute || resuming) {
+      lastMinute=minute;
+      toggle.title=auto?'Automatic · Your local time':'Preview · '+label.textContent;
+      toggle.setAttribute('aria-label','Choose sky lighting. '+toggle.title+(auto?' '+minute:''));
+    }
+    weather.refresh(now.getTime(),auto,resuming);
+    const next = auto ? SkyClock.lighting(now,weather.state.place) : Number(mode);
+    const nextReport = auto ? weather.state.report : null;
+    const redraw = next!==goal || nextReport!==report || resuming;
+    goal=next;
+    report=nextReport;
+    if(auto && !choices.hidden)displayConditions();
+    if(!redraw)return;
+    if(Motion.paused || resuming) phase=goal;
     invalidate();
   }
   function menu(open){
     choices.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
+    if(open) {
+      choices.scrollTop=0;
+      if(mode==='auto')displayConditions();
+      const space = choices.getBoundingClientRect().top - $('.topbar').getBoundingClientRect().bottom;
+      if(space<12)window.scrollBy({top:space-12,behavior:'instant'});
+    }
   }
   toggle.addEventListener('click',()=>menu(choices.hidden));
+  locationButton.addEventListener('click',()=>{
+    if(weather.state.locating)return;
+    if(weather.state.local)weather.reset();
+    else weather.locate();
+  });
   choices.addEventListener('click',event=>{
-    const choice=event.target.closest('button');
+    const choice=event.target.closest('button[data-mode]');
     if(!choice)return;
-    for(const el of choices.children) el.setAttribute('aria-pressed',String(choice===el));
+    for(const el of choices.querySelectorAll('[data-mode]')) el.setAttribute('aria-pressed',String(choice===el));
     mode=choice.dataset.mode;
     label.textContent=mode==='auto'?'Local time':choice.textContent;
     clock.hidden=mode!=='auto';
     $('.divider').hidden=clock.hidden;
+    conditions.hidden=clock.hidden;
     menu(false);
     toggle.focus({preventScroll:true});
-    clockTick();
+    lastMinute='';
+    update(new Date());
   });
   document.addEventListener('pointerdown',e=>{if(!control.contains(e.target))menu(false);});
-  control.addEventListener('focusout',e=>{if(!control.contains(e.relatedTarget))menu(false);});
+  control.addEventListener('focusout',e=>{if(e.relatedTarget && !control.contains(e.relatedTarget))menu(false);});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!choices.hidden){menu(false);toggle.focus({preventScroll:true});}
   });
-  clockTick();
-  setInterval(()=>{if(!document.hidden)clockTick();},15000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)clockTick();});
-  window.addEventListener('pageshow',clockTick);
+  frame.classList.add('ready');
+  control.hidden=false;
+  SkyClock.watch(update);
+  if (!ctx || !('ResizeObserver' in window)) { hit.hidden = true; return; }
+  const atmosphere=Atmosphere.create(ctx,slow);
 
   let W,H,r,cx,cy,scale,earth,moon,textures,drag=null,turns=.071,orbit=.68,tilt=0;
   let radiusLimit=slow?340:576;
@@ -146,15 +204,11 @@
     if(!earth)return;
     const delta=wrap(goal-phase+2)-2;
     phase=Motion.paused || Math.abs(delta)<.0004?goal:wrap(phase+delta*(1-Math.exp(-dt*5.4)));
-    if(phase!==lastPhase){
-      const i=Math.floor(phase);
-      for(let k=0;k<4;k++){
-        plates[k].style.zIndex=(k===i?'0':'1');
-        plates[k].style.opacity=k===i?'1':String(weight(phase,k));
-      }
-    }
+    if(phase!==lastPhase)blend(phase);
     const bright=weight(phase,1), dark=weight(phase,3), sunrise=weight(phase,0), sunset=weight(phase,2);
     const warm=sunrise+sunset;
+    const cover=report?.clouds || 0;
+    const sunlightStrength=(1-dark)**2 * clamp(1-(cover/.9)**2);
     if(!drag){turns+=dt/88;orbit-=dt*TAU/30;tilt*=Math.exp(-dt*2.7);}
     const angle=phase*TAU/4+.19*cos(phase*TAU/4)+.095*sin(time*.37)+p.x*.17;
     const radius=r*(1.031+.077*warm-.12*dark);
@@ -182,9 +236,10 @@
     }
     lastPhase=phase;
     ctx.clearRect(0,0,W,H);
+    atmosphere.behind(W,H,time,report,dark);
     ctx.fillStyle='#d4eaff';
     for(const [x,y,size,t] of stars){
-      ctx.globalAlpha=(.10+dark*.67+warm*.26)*(.55+.43*sin(time*(.85+size)+t));
+      ctx.globalAlpha=(1-cover)*(.10+dark*.67+warm*.26)*(.55+.43*sin(time*(.85+size)+t));
       const a=.58+size*1.29;
       ctx.fillRect(x*W+sin(t+time*.13)*4+p.x*size*8,y*H+cos(t+time*.17)*3+p.y*size*7,a,a);
     }
@@ -192,14 +247,14 @@
     ctx.save();
     ctx.translate(cx+p.x*r*.038,cy+p.y*r*.032+sin(time*.36)*r*.013);
     glow(0,0,r*1.52,'39,126,255',[[0,0],[.62,.78],[.66,.86],[.68,.49],[.79,.13],[1,0]]);
-    sunlight(sx,sy,lightColor,1-dark,false);
+    sunlight(sx,sy,lightColor,sunlightStrength,false);
     track(false);
     const lunar=()=>moon.draw(ctx,mx,my,mr,-.285);
     if(sin(orbit)<0)lunar();
     earth.draw(ctx,0,0,r,orientation);
     ctx.beginPath();ctx.arc(0,0,r-.2,0,TAU);
     ctx.strokeStyle='rgba(165,221,255,.77)';ctx.lineWidth=1;ctx.stroke();
-    sunlight(sx,sy,lightColor,1-dark,true);
+    sunlight(sx,sy,lightColor,sunlightStrength,true);
     if(dark>.01){
       const gx=-cos(angle)*r,gy=-sin(angle)*r;
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=dark;
@@ -210,13 +265,12 @@
     track(true);
     if(sin(orbit)>=0)lunar();
     ctx.restore();
+    atmosphere.inFront(W,H,time,report,dark);
   }
   Promise.all([Planets.maps(),plates[Math.round(phase)%4].decode()]).then(([data])=>{
     textures=data;
     resize();
     invalidate=Motion.add(hit,paint,slow?30:60);
     paint(0,{x:0,y:0},0);
-    frame.classList.add('ready');
-    control.hidden=false;
-  }).catch(()=>{frame.classList.remove('ready');hit.hidden=true;});
+  }).catch(()=>{hit.hidden=true;});
 })();

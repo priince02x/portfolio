@@ -26,7 +26,17 @@ Change personal copy directly in the HTML. When replacing a certificate, update 
 
 ## Interaction and accessibility
 
-The sky starts on Automatic, using each visitor’s device clock. Select the local time to preview a different sky. The four light settings model a general day and do not use location permissions. Drag the sky sideways to spin Earth and move the Moon. Vertical gestures remain available for scrolling on touchscreens.
+The sky starts on Automatic. The device clock is sampled at each second boundary and on focus, page restore and tab return. The weather feed never sets the displayed time. Drag the sky sideways to spin Earth and move the Moon. Vertical gestures remain available for scrolling on touchscreens.
+
+Select Local time to preview Sunrise, Daylight, Sunset or Midnight. Select Automatic to resume local lighting and weather. The time menu shows the current scene, weather and the source of the location.
+
+### Local light and weather
+
+- The sky follows the sun’s elevation using the date and approximate coordinates. The transition to night finishes at the end of civil twilight. It runs offline using [NOAA solar position equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
+- The default city is the representative point for the device’s IANA time zone. The menu labels it as an estimate. A fixed offset without a city uses its central meridian at the equator, with weather off until the visitor chooses a location.
+- **Use my location** requests browser permission on a click. The app rounds coordinates to 0.1° and keeps them in memory. Only the opt-in flag is saved locally. An existing grant allows reuse on the next visit. **Use time zone** forgets the preference and returns to the regional estimate.
+- The browser requests current weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes in a visible Automatic session. It sends rounded coordinates without cookies or a referring URL. The service receives the network address of the request. Model estimates determine cloud cover, wind drift, fog, rain, storms and snow. A failed or stale forecast leaves the solar cycle running. There is no location tracking on a server for this site.
+- The data is adapted for animation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review [API usage terms](https://open-meteo.com/en/terms) before reusing this personal site commercially.
 
 The header controls motion and ambient sound separately. The motion setting follows the system preference by default and remembers an explicit pause within a tab. Audio starts only after a click. Each scene stops drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
 
@@ -37,8 +47,8 @@ The projects row supports swipe, drag, previous and next controls, arrow keys, H
 1. Follow the page order in `index.html`. The profile and education precede the projects row. The work itself is described in `projects/`.
 2. Use `styles/base.css` for shared typography, spacing and navigation. The dark gradient in `styles/home.css` extends to the measured end of the text. Keep it in place when updating imagery.
 3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation, the sound switch and document previews are in `scripts/site.js`.
-4. Inspect `scripts/clock.js` for lighting intervals. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
+4. Inspect `scripts/clock.js` for wall time and solar position. The public-domain IANA city table is in `scripts/zones.js`. Weather requests and drawing are in `scripts/weather.js` and `scripts/atmosphere.js`. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
 5. Open `scripts/art.js` for the laptop wave, glass book, portrait, kinetic posters and scroll controls.
-6. Run `python3 tests/check.py` and `node --test tests/sky.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, time zones, scene transitions and colour contrast. Also review the layout on a small phone and a wide screen.
+6. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.
 
 The DM Sans, DM Mono and Manrope licenses are in `assets/fonts/`. The planet texture sources and license are listed in `assets/textures/NOTICE.txt`. The portrait, documents, personal records and artwork are for this portfolio.

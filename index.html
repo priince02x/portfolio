@@ -17,14 +17,17 @@
   <link rel="preload" href="assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/textures/earth.webp" as="image">
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/home.css?v=3">
   <link rel="stylesheet" href="styles/motion.css">
   <script defer src="scripts/motion.js"></script>
   <script defer src="scripts/site.js"></script>
   <script defer src="scripts/art.js"></script>
-  <script defer src="scripts/clock.js"></script>
+  <script defer src="scripts/zones.js"></script>
+  <script defer src="scripts/clock.js?v=3"></script>
+  <script defer src="scripts/weather.js"></script>
+  <script defer src="scripts/atmosphere.js"></script>
   <script defer src="scripts/planets.js"></script>
-  <script defer src="scripts/sky.js"></script>
+  <script defer src="scripts/sky.js?v=3"></script>
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -90,6 +93,17 @@
               <button type="button" data-mode="1" aria-label="Daylight" aria-pressed="false">Daylight</button>
               <button type="button" data-mode="2" aria-label="Sunset" aria-pressed="false">Sunset</button>
               <button type="button" data-mode="3" aria-label="Midnight" aria-pressed="false">Midnight</button>
+              <div class="conditions">
+                <div role="status">
+                  <strong id="sky-state"></strong>
+                  <p id="weather-area"></p>
+                </div>
+                <button type="button" id="weather-location" aria-label="Use my location" aria-describedby="weather-privacy">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+                  <span>Use my location</span>
+                </button>
+                <p id="weather-privacy">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> using approximate coordinates.</p>
+              </div>
             </div>
           </div>
         </div>
