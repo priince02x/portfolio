@@ -2,7 +2,6 @@
   'use strict';
   const $ = (sel, el = document) => el.querySelector(sel);
   const TAU = Math.PI*2, sin=Math.sin, cos=Math.cos;
-  const fine=matchMedia('(hover:hover) and (pointer:fine)');
   const rate = navigator.hardwareConcurrency < 4 ? 22 : 36;
   const mix=(a,b,t)=>a+(b-a)*t;
   const range=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -128,23 +127,6 @@
       },{rootMargin:'330px'});
       preload.observe(parent);
     }else load();
-  }
-  for(const el of document.querySelectorAll('.pill')){
-    el.addEventListener('pointermove',event=>{
-      if(!fine.matches||Motion.paused)return;
-      const b=el.getBoundingClientRect();
-      el.style.translate=((event.clientX-b.left)/b.width-.5)*7+'px '+((event.clientY-b.top)/b.height-.5)*6+'px';
-    });
-    el.addEventListener('pointerleave',()=>{el.style.translate='';});
-  }
-  for(const el of document.querySelectorAll('.credential')){
-    const thumb=$('img',el);
-    el.addEventListener('pointermove',event=>{
-      if(!fine.matches || Motion.paused)return;
-      const b=el.getBoundingClientRect();
-      thumb.style.transform='perspective(320px) rotateY('+((event.clientX-b.left)/b.width-.5)*22+'deg) translateY(-3px) scale(1.06)';
-    });
-    el.addEventListener('pointerleave',()=>{thumb.style.transform='';});
   }
   const portrait=$('.portrait'), row=$('.project-row');
   if(!row)return;

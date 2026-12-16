@@ -136,6 +136,14 @@
     ctx.setTransform(scale,0,0,scale,0,0);
     cx=W*(mobile ? .5 : .711); cy=H*(mobile ? .489 : .425);
     r=Math.min(W*(mobile ? .263 : .163),H*(mobile ? .255 : .284));
+    if (mobile) {
+      // Reserve the header and a little room for the glow. Keep the lower edge
+      // over the hiker even on short phones where the scene is tightly cropped.
+      const clearance=$('.topbar').offsetHeight+10;
+      const shift=Math.min(r*.22, Math.max(0,clearance-(cy-r))/2);
+      cy+=shift;
+      r-=shift;
+    }
     hit.style.setProperty('--depth',Math.round(H)+'px');
     const size=Math.min(radiusLimit,Math.max(180,Math.ceil(r*scale*2)));
     if(textures && (!earth || Math.abs(size-earth.canvas.width)>18)) {

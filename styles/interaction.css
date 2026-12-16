@@ -1,0 +1,144 @@
+/* Shared feedback. Native focus rings remain visible for keyboard navigation. */
+:where(a,button,summary,#viewer-content img) {
+  --shine:color-mix(in srgb,var(--scene) 60%,white 40%);
+  transition: color .22s, border-color .22s, background-color .22s, box-shadow .26s,
+    filter .25s, text-shadow .22s, translate .3s cubic-bezier(.2,.8,.2,1), transform .25s, scale .24s;
+}
+:where(a,button:enabled,summary) {cursor:pointer}
+:where(a,button:enabled,summary,#viewer-content img):is([data-hover],:focus-visible,[data-pressed],:active) {
+  color:var(--shine);
+}
+:where(a,button:enabled,summary,#viewer-content img):is([data-pressed],:active) {
+  scale:.964;
+  transition-duration:.1s;
+}
+:where(.icon,.brand img,.mouse) {transition:transform .28s, filter .28s, color .22s}
+:where(a,button,summary):focus-visible {outline:3px solid #a6d6ff;outline-offset:4px}
+.brand:is([data-hover],:focus-visible,:active,[data-pressed]) img {
+  filter:brightness(1.3) drop-shadow(0 0 9px var(--scene));
+  transform:scale(1.07) rotate(-4deg)
+}
+.nav a:is([data-hover],:focus-visible,[data-pressed],:active) {color:var(--shine);text-shadow:0 0 17px var(--scene)}
+.nav a::after {transition:transform .27s,width .28s,background-color .25s}
+.nav a:is([data-hover],:focus-visible,[data-pressed],:active)::after {
+  transform:translateX(-50%) scaleX(1);width:100%;background:var(--shine);box-shadow:0 0 12px var(--scene)
+}
+@media (max-width:900px) {
+  .nav a:is([data-hover],:focus-visible,[data-pressed],:active) {background-color:#19346962;translate:4px}
+}
+
+/* Only pill actions are magnetic. Light stays behind the label. */
+.pill,.circle,.local-time,.art,.next-project a {
+  isolation:isolate;position:relative;overflow:hidden
+}
+.pill {translate:var(--move-x,0px) var(--move-y,0px)}
+.pill::before,.circle::after,.local-time::before,.art::before,.next-project a::before {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 76% 136% at var(--x,50%) var(--y,50%),
+    color-mix(in srgb,var(--scene) 24%,transparent),transparent 79%);
+  opacity:0;z-index:-1;transition:opacity .28s;
+}
+.pill::after {
+  content:"";position:absolute;pointer-events:none;inset:-50% -55%;z-index:-1;
+  background:linear-gradient(112deg,transparent 40%,#dbf8ff11 49%,#ffffff0f 51%,transparent 61%);
+  transform:translateX(-74%)
+}
+:is(.pill,.local-time,.circle:enabled,.art,.next-project a):is([data-hover],:focus-visible,[data-pressed],:active) {
+  color:white;border-color:var(--shine);
+  box-shadow:inset 0 1px 0 #fffffe55,0 6px 29px -10px color-mix(in srgb,var(--scene) 76%,transparent)
+}
+:is(.pill,.circle:enabled,.local-time,.art,.next-project a):is([data-hover],:focus-visible,[data-pressed],:active)::before,
+.circle:enabled:is([data-hover],:focus-visible,[data-pressed],:active)::after {opacity:1}
+.pill:is([data-hover],:focus-visible,[data-pressed],:active)::after {animation:glide .55s ease-out}
+@keyframes glide {to {transform:translateX(75%)}}
+.pill:is([data-hover],:focus-visible,[data-pressed],:active) {transform:translateY(-2px)}
+.primary::before {
+  background:radial-gradient(ellipse 81% 135% at var(--x,50%) var(--y,50%),#2057d5,#194acb 65%,#14298e)
+}
+.primary:is([data-hover],:focus-visible,[data-pressed],:active) {
+  border-color:#9cd9ff;
+  box-shadow:inset 0 1px 0 #d9f1ff70,0 8px 35px -7px #206cffcc,0 0 15px -7px var(--scene)
+}
+.pill.outline:is([data-hover],:focus-visible,[data-pressed],:active) {background-color:#153b9c}
+.talk.outline:is([data-hover],:focus-visible,[data-pressed],:active) {background-color:#122c56ed}
+:is(.circle:enabled,.local-time):is([data-hover],:focus-visible,[data-pressed],:active) {
+  color:var(--shine);background-color:#132447;transform:translateY(-2px)
+}
+:is(.pill,.circle:enabled,.local-time):is(:active,[data-pressed]) {
+  translate:0 1px;transform:none;box-shadow:inset 0 2px 9px #0309147d;filter:brightness(.92)
+}
+:is(.pill,.circle,.local-time,.scroll-hint,.under,summary):is([data-hover],:focus-visible,:active,[data-pressed]) .icon {
+  transform:rotate(-9deg) scale(1.1)
+}
+.talk:is([data-hover],:focus-visible,:active,[data-pressed]) .icon {transform:rotate(12deg) scale(1.12)}
+.local-time:is([data-hover],:focus-visible,:active,[data-pressed]) .icon {transform:rotate(30deg)}
+.local-time::after {transition:transform .26s}
+#time-choices button:enabled:is([data-hover],:focus-visible,:active,[data-pressed]) {
+  color:var(--shine);background-color:#1f3962;box-shadow:inset 2px 0 0 var(--scene)
+}
+#time-choices #weather-location:is([data-hover],:focus-visible,:active,[data-pressed]) {background-color:#2454ae;color:white}
+#time-choices button::before {transition:scale .23s}
+#time-choices button:is([data-hover],:focus-visible,:active,[data-pressed])::before {scale:1.18}
+#weather-privacy a:is([data-hover],:focus-visible,:active,[data-pressed]) {color:white;text-shadow:0 0 8px var(--scene)}
+.scroll-hint:is([data-hover],:focus-visible,:active,[data-pressed]) {color:var(--shine)}
+.scroll-hint:is([data-hover],:focus-visible,:active,[data-pressed]) .mouse {transform:translateY(3px);filter:drop-shadow(0 0 6px var(--scene))}
+
+/* Text actions and icon-specific responses */
+:is(.socials,.viewer-contact) a[href*="github.com"] {--shine:#fff;--halo:#d8e6ff}
+:is(.socials,.viewer-contact) a[href*="linkedin.com"] {--shine:#6abaff;--halo:#1485ff}
+a[href^="mailto:"] {--shine:#8cd8ff;--halo:#3a93ff}
+.socials a:is([data-hover],:focus-visible,:active,[data-pressed]) {
+  color:var(--shine);translate:0 -3px;filter:drop-shadow(0 0 8px var(--halo,var(--scene)))
+}
+a[href^="mailto:"]:is([data-hover],:focus-visible,:active,[data-pressed]) {--flap:scaleY(-.8)}
+a[href^="mailto:"]:is([data-hover],:focus-visible,:active,[data-pressed]) .icon {transform:translateY(1px) rotate(-7deg)}
+.email-line>a:is([data-hover],:focus-visible,:active,[data-pressed]) {color:var(--shine);text-shadow:0 0 18px #338bff77}
+.under,.quiet {position:relative}
+.under::after,.quiet::after {
+  content:'';position:absolute;bottom:0;height:2px;inset-inline:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent),var(--shine));transform:scaleX(0);transform-origin:left;
+  transition:transform .28s ease-out
+}
+:is(.under,.quiet,.viewer-head .zoom):is([data-hover],:focus-visible,:active,[data-pressed]) {
+  color:var(--shine);translate:0 -1px;text-shadow:0 0 18px color-mix(in srgb,var(--scene) 55%,transparent)
+}
+:is(.under,.quiet):is([data-hover],:focus-visible,:active,[data-pressed])::after {transform:scaleX(1)}
+.certificate-link:is([data-hover],:focus-visible,:active,[data-pressed]) .icon {transform:translate(2px,-2px)}
+.footer .under:is([data-hover],:focus-visible,:active,[data-pressed]) .icon {transform:translateY(-4px)}
+.credential img {transition:transform .32s,box-shadow .3s}
+.credential:is(:has([data-hover]),:focus-within,:has([data-pressed])) img {
+  transform:perspective(320px) rotateY(var(--tilt,0deg)) translateY(-3px) scale(1.055);
+  box-shadow:0 6px 22px -10px var(--scene)
+}
+.credential:has([data-hover]) h3,.credential:focus-within h3 {color:var(--shine,var(--accent))}
+.viewer-head .zoom {padding:.5rem;border-radius:.6rem}
+.viewer-head .zoom:is([data-hover],:focus-visible,:active,[data-pressed]) {background-color:#1d3461}
+#viewer-content img:is([data-hover],:active,[data-pressed]) {box-shadow:0 0 0 2px var(--scene);filter:brightness(1.035)}
+
+/* Keep the original image controls and native horizontal swipe targets. */
+.art::before,.next-project a::before {z-index:1;background:radial-gradient(ellipse 45% 70% at var(--x,50%) var(--y,50%), color-mix(in srgb,var(--accent) 15%,transparent),transparent)}
+:is(.art,.next-project a):is([data-hover],:focus-visible,[data-pressed],:active) {
+  border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)
+}
+.next-project img {transition:transform .36s}
+.next-project a:is([data-hover],:focus-visible,[data-pressed],:active) img {transform:perspective(720px) rotateY(var(--tilt,0deg)) scale(1.055)}
+.project:has(a:is([data-hover],:focus-visible,[data-pressed])) h3 {color:var(--accent);translate:0 -2px}
+.project:has(a:is([data-hover],:focus-visible,[data-pressed])) .art {border-color:var(--accent)}
+.project-row.panning * {cursor:grabbing}
+summary:is([data-hover],:focus-visible,:active,[data-pressed]){
+  color:var(--shine);text-shadow:0 0 16px color-mix(in srgb,var(--scene) 35%,transparent)
+}
+.skill-list summary:is([data-hover],:focus-visible,:active,[data-pressed]) {
+  background-color:#101d3447;box-shadow:inset 0 -1px var(--scene)
+}
+summary:is([data-hover],:focus-visible,:active,[data-pressed])::after {color:var(--shine);scale:1.22}
+summary::after {transition:transform .28s, scale .25s, color .22s}
+@media (hover:hover) {
+  html:not(.interactive) :is(a,button:enabled,summary):hover {color:#a8d6ff;filter:brightness(1.18)}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(a,button,summary,.icon,.mouse,.brand img,.next-project img,.credential img,#viewer-content img,.project h3) {
+    transform:none!important;translate:none!important;scale:none!important
+  }
+  .skip:not(:focus) {visibility:hidden}
+}

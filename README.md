@@ -14,7 +14,7 @@ Personal portfolio for a computer science and data science student in Kolkata. T
 - `projects/` contains the two project pages.
 - `styles/` holds the design system, section layouts, responsive rules and motion styles.
 - `scripts/` handles navigation, dialogs, media playback and the interactive sky.
-- `assets/` contains the web fonts, original visual direction, certificates, résumé and motion assets.
+- `assets/` contains the web fonts, original visual direction, certificates, Resume and motion assets.
 
 ## Deploy
 
@@ -22,7 +22,7 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 ## Maintain
 
-Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the résumé dialog in sync. Replace the next-project artwork only when a project is ready to share.
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the Resume dialog in sync. Replace the next-project artwork only when a project is ready to share.
 
 ## Interaction and accessibility
 
@@ -42,11 +42,13 @@ Select Local time to preview Sunrise, Daylight, Sunset or Midnight. Select Autom
 
 The site is silent. The operating system’s reduced motion setting disables the gate, letter movement and continuous animation. The sky, portrait and illustrations stop drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
 
-The name and contact heading use extruded Manrope outlines. Light moves over the letters once when they enter the viewport. Move the pointer over a letter to tilt it, or over the blue dot to see its orbit. The text remains selectable and available to screen readers. Printing, forced colours and browsers without canvas use the original headings.
+The name uses extruded Manrope outlines. The main headings on all three pages use Space Grotesk. Light moves over the letters once when they enter the viewport. Move the pointer over a letter to tilt it, or over the dot on the i in Prince to see its orbit. The text remains selectable and available to screen readers. Printing, forced colours and browsers without canvas use the original headings.
 
 ACI sends a blue wave into the central lock. Cogni Learn uses violet threads and glass beads. The leaves close on the current page, then open on the destination. The transition uses a short-lived session storage entry with the destination path, animation direction, project and timestamp. Direct links and modified clicks use the browser’s normal navigation.
 
-The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The résumé and certificates have a native dialog with image zoom, Escape to close and direct links to the original document or credential.
+Buttons react to pointer position, keyboard focus and touch presses. Only the primary groups of pill buttons follow the pointer. See `scripts/interaction.js` and `styles/interaction.css` for feedback and reset behaviour.
+
+The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume and certificates have a native dialog with image zoom, Escape to close and direct links to the original document or credential.
 
 ## Code walkthrough
 
@@ -56,7 +58,7 @@ The projects row supports swipe, drag, previous and next controls, arrow keys, H
 4. Inspect `scripts/clock.js` for wall time and solar position. The public-domain IANA city table is in `scripts/zones.js`. Weather requests and drawing are in `scripts/weather.js` and `scripts/atmosphere.js`. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
 5. Open `scripts/art.js` for the laptop wave, glass book, portrait, kinetic posters and scroll controls.
 6. See `scripts/lock.js` for the plates and rotating rings, `scripts/gate.js` for navigation and `styles/gate.css` for the hinges.
-7. `scripts/type.js` projects the letter outlines from `scripts/glyphs.js`. The generated file is checked in. To introduce a new character, update the character list in `tools/letterforms.py` and run `python3 tools/letterforms.py` with fontTools and GDAL installed.
+7. `scripts/type.js` projects the letter outlines from `scripts/glyphs.js`. The generated file is checked in. After editing a 3D heading, run `python3 tools/letterforms.py` with fontTools, Brotli and GDAL installed. It reads the headings from all three HTML files.
 8. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.
 
-The DM Sans, DM Mono and Manrope licenses are in `assets/fonts/`. The planet texture sources and license are listed in `assets/textures/NOTICE.txt`. The portrait, documents, personal records and artwork are for this portfolio.
+The DM Sans, DM Mono, Space Grotesk and Manrope licenses are in `assets/fonts/`. The planet texture sources and license are listed in `assets/textures/NOTICE.txt`. The portrait, documents, personal records and artwork are for this portfolio.

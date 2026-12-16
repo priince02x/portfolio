@@ -1,5 +1,6 @@
 """Run from the project root with python3 tests/check.py. No dependencies."""
 import json
+import html
 import re
 import unittest
 from html.parser import HTMLParser
@@ -111,19 +112,40 @@ class Website(unittest.TestCase):
     def test_heading_outlines(self):
         page = self.pages[ROOT / "index.html"]
         titles = [el["id"] for _, el in page.tags if "metal" in el.get("class", "").split()]
-        self.assertEqual(titles, ["name", "contact-title"])
+        self.assertEqual(titles, ["name", "about-title", "projects-title", "skills-title",
+                                  "cred-title", "community", "contact-title"])
         scripts = [Path(urlsplit(el["src"]).path).name for el in page.all("script") if "src" in el]
         self.assertLess(scripts.index("glyphs.js"), scripts.index("type.js"))
         self.assertLess(scripts.index("type.js"), scripts.index("sky.js"))
         outlines = (ROOT / "scripts/glyphs.js").read_text(encoding="utf-8")
-        chars = re.findall(r"^  '(.)': (\[.+\]),$", outlines, re.M)
-        self.assertTrue(set("PrinceKumarPatelLet’stalk") <= {char for char, _ in chars})
-        for char, data in chars:
-            loops = json.loads(data)
+        families = {}
+        for family, data in re.findall(r"const (\w+)Letters = \{(.+?)\};", outlines, re.S):
+            families[family] = json.loads("{" + data.strip().rstrip(",") + "}")
+        for path in self.pages:
+            text = path.read_text(encoding="utf-8")
+            for attrs, content in re.findall(r'<h[12]([^>]*class="metal"[^>]*)>(.+?)</h[12]>', text):
+                letters = families["Manrope" if 'id="name"' in attrs else "SpaceGrotesk"]
+                title = html.unescape(re.sub(r"<[^>]*>", "", content))
+                self.assertTrue(set(title.replace(" ", "")) <= letters.keys(), title)
+        for char, loops in [entry for face in families.values() for entry in face.items()]:
             self.assertTrue(loops, char)
             for points in loops:
                 self.assertGreaterEqual(len(points), 6)
                 self.assertEqual(len(points) % 2, 0)
+
+    def test_type_and_controls_on_every_page(self):
+        self.assertEqual((ROOT / "assets/fonts/SpaceGrotesk.woff2").read_bytes()[:4], b"wOF2")
+        for path, page in self.pages.items():
+            source = path.read_text(encoding="utf-8")
+            self.assertNotIn("résumé", source.lower())
+            for title in re.findall(r"<(?:h[123]|summary)\b[^>]*>(.+?)</(?:h[123]|summary)>", source):
+                self.assertFalse(re.sub(r"<[^>]*>", "", title).strip().endswith("."), title)
+            for asset in ("type.js", "interaction.js", "interaction.css"):
+                self.assertIn(asset, source, path)
+            self.assertTrue(any(a["href"].endswith("#experience") for a in page.all("a")))
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        for label in ("Resume", "View Resume", "Download Resume"):
+            self.assertIn(">"+label+"</a>", home)
 
     def test_content_and_downloads(self):
         main = ROOT / "index.html"

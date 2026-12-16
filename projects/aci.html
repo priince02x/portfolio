@@ -6,27 +6,31 @@
   <meta name="theme-color" content="#05070d">
   <meta name="color-scheme" content="dark">
   <title>ACI Computer Institute | Prince Kumar Patel</title>
-  <meta name="description" content="A course catalogue and enquiry website for a computer training institute in Saran, Bihar.">
+  <meta name="description" content="I built a website where students can compare courses and send enquiries to a computer training institute in Saran, Bihar.">
   <meta name="author" content="Prince Kumar Patel">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ACI Computer Institute | Prince Kumar Patel">
-  <meta property="og:description" content="A course catalogue and enquiry website for a computer training institute in Saran, Bihar.">
+  <meta property="og:description" content="I built a website where students can compare courses and send enquiries to a computer training institute in Saran, Bihar.">
   <meta property="og:image" content="../assets/images/aci.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/images/aci-base.webp" as="image">
-  <link rel="stylesheet" href="../styles/base.css?v=4">
-  <link rel="stylesheet" href="../styles/project.css">
-  <link rel="stylesheet" href="../styles/motion.css?v=4">
+  <link rel="stylesheet" href="../styles/base.css?v=5">
+  <link rel="stylesheet" href="../styles/project.css?v=5">
+  <link rel="stylesheet" href="../styles/motion.css?v=5">
   <link rel="stylesheet" href="../styles/gate.css">
+  <link rel="stylesheet" href="../styles/interaction.css?v=5">
   <script defer src="../scripts/lock.js"></script>
   <script defer src="../scripts/gate.js"></script>
-  <script defer src="../scripts/motion.js?v=4"></script>
-  <script defer src="../scripts/site.js?v=4"></script>
-  <script defer src="../scripts/art.js"></script>
+  <script defer src="../scripts/motion.js?v=5"></script>
+  <script defer src="../scripts/site.js?v=5"></script>
+  <script defer src="../scripts/art.js?v=5"></script>
+  <script defer src="../scripts/glyphs.js?v=5"></script>
+  <script defer src="../scripts/type.js?v=5"></script>
+  <script defer src="../scripts/interaction.js?v=5"></script>
 </head>
-<body id="top" class="case-page">
+<body id="top" class="case-page" data-project="aci">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="shell header-inner">
@@ -36,10 +40,11 @@
         <a href="../index.html#about">About</a>
         <a href="../index.html#projects" aria-current="location">Projects</a>
         <a href="../index.html#skills">Skills</a>
-        <a href="../index.html#credentials">Credentials</a>
+        <a href="../index.html#credentials">Certifications</a>
+        <a href="../index.html#experience">Experience</a>
       </nav>
       <div class="header-actions">
-        <a class="talk pill outline" href="../index.html#contact">Let’s talk <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#message"></use></svg></a>
+        <a class="talk pill outline" href="../index.html#contact">Let’s Talk <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#message"></use></svg></a>
         <button class="mobile-toggle circle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#close"></use></svg></button>
       </div>
     </div>
@@ -48,11 +53,11 @@
     <article>
       <header class="case-intro">
         <p class="label">Website · Frontend development</p>
-        <h1>ACI Computer Institute<b>.</b></h1>
-        <p>A course catalogue and enquiry website for a computer training institute in Saran, Bihar.</p>
+        <h1 class="metal"><span>ACI</span> Computer Institute</h1>
+        <p>I built a website where students can compare courses and send enquiries to a computer training institute in Saran, Bihar.</p>
         <div class="actions">
-          <a class="pill primary" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Visit live site</a>
-          <a class="pill outline" href="../index.html#projects" data-route="aci" data-back>All projects</a>
+          <a class="pill primary" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Visit Live Site</a>
+          <a class="pill outline" href="../index.html#projects" data-route="aci" data-back>All Projects</a>
         </div>
       </header>
       <div class="case-cover"><span class="studio" data-art="aci">
@@ -60,38 +65,38 @@
               <canvas aria-hidden="true"></canvas>
             </span></div>
       <dl class="facts">
-        <div><dt>My role</dt><dd>Frontend developer</dd></div>
+        <div><dt>My Role</dt><dd>Frontend Developer</dd></div>
         <div><dt>Context</dt><dd>Institute website</dd></div>
-        <div><dt>Project stack</dt><dd><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>GitHub Pages</li></ul></dd></div>
+        <div><dt>Tech Stack</dt><dd><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>GitHub Pages</li></ul></dd></div>
       </dl>
       <section class="story reveal">
         <h2>Making course choices easier</h2>
-        <div><p>A student looking at a training programme needs a few practical answers before getting in touch. Can I apply? How long does it take? What will I learn?</p><p>I built a website for ACI Computer Institute that puts those answers alongside each course. Students can scan the options, read common questions and start an enquiry on the same page.</p></div>
+        <div><p>Can I apply after Class X? How long will the course take? What will I learn? These are the first questions I wanted students to be able to answer on their own.</p><p>I put eligibility, duration and topics together for each course. Students can compare programmes and send an enquiry without leaving the page.</p></div>
       </section>
       <section class="story reveal">
-        <h2>The student journey</h2>
+        <h2>From course search to enquiry</h2>
         <div class="journey">
           <section><h3>Compare courses</h3><p>Each course lists duration, eligibility and topics together. For example, a student considering the one-year ADCA programme can see the Class X entry requirement before enquiring.</p></section>
-          <section><h3>Resolve common questions</h3><p>An FAQ brings together practical questions about fees, training, certificates and eligibility. The navigation takes students straight to that section.</p></section>
+          <section><h3>Find answers</h3><p>An FAQ brings together practical questions about fees, training, certificates and eligibility. The navigation takes students straight to that section.</p></section>
           <section><h3>Send an enquiry</h3><p>A short form asks for the student’s name, course and mobile number. A message is optional so someone with a specific question can add context.</p></section>
         </div>
       </section>
       <section class="story reveal">
         <h2>What I’d test next</h2>
-        <div><p>I’d test the enquiry flow with first-time visitors on a phone. I’d watch where they pause and check whether carrying the selected course straight into the form saves a step.</p><a class="under" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Explore the live site</a></div>
+        <div><p>I’d test the enquiry flow with first-time visitors on a phone. I’d watch where they pause and check whether carrying the selected course straight into the form saves a step.</p><a class="under" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Explore the Live Site</a></div>
       </section>
     </article>
     <nav class="next-project reveal" aria-label="More work">
       <a data-route="cogni" href="cogni-learn.html"><img loading="lazy" alt="" src="../assets/images/cogni.webp" width="1254" height="625">
-        <span><small class="label">Next project</small>Cogni Learn</span>
+        <span><small class="label">Next Project</small>Cogni Learn</span>
       </a>
     </nav>
   </main>
 
   <footer class="shell footer">
     <span>© <span data-year>2026</span> Prince Kumar Patel</span>
-    <div class="socials"><a href="https://github.com/prince-singh443" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#github"></use></svg></a><a href="https://www.linkedin.com/in/princekumarpatel" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#linkedin"></use></svg></a><a href="mailto:patelpinku443@gmail.com" aria-label="Email Prince"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mail"></use></svg></a></div>
-    <a href="#top" class="under">Back to top</a>
+    <div class="socials footer-socials"><a href="https://github.com/prince-singh443" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#github"></use></svg><span>GitHub</span></a><a href="https://www.linkedin.com/in/princekumarpatel" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#linkedin"></use></svg><span>LinkedIn</span></a><a href="mailto:patelpinku443@gmail.com" aria-label="Email Prince"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mail"></use></svg><span>Email</span></a></div>
+    <a href="#top" class="under">Back to Top<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
   </footer>
 </body>
 </html>

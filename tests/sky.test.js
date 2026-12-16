@@ -106,14 +106,15 @@ function overWhite(hex) {
   return [r,g,b].map(x=>Math.ceil((x*a+255*(255-a))/255).toString(16).padStart(2,'0')).join('');
 }
 test('hero copy remains legible even over a white animation frame', () => {
-  const styles=['base','home'].map(f=>readFileSync('styles/'+f+'.css','utf8')).join('\n');
+  const styles=['base','home','interaction'].map(f=>readFileSync('styles/'+f+'.css','utf8')).join('\n');
   // Conservative bounds at the weakest part of the scrim under each element.
   const pairs=[
     ['desktop name','c3daff','02050cb5'],['desktop intro','e1e8f4','02050cb5'],
     ['mobile intro','e1e8f4','020309dc'],['availability','ecf2ff','02050cb5'],
     ['menu','e0e6f1','030610a8'],['primary button','ffffff','1c5ce2'],
-    ['button hover','ffffff','2463dd'],['secondary button','f5f7ff','070e1abb'],
+    ['button hover','ffffff','2057d5'],['secondary button','f5f7ff','070e1abb'],
     ['local clock','f4f7ff','040914c9'],['scroll hint','dbe4f1','03060cd9'],
+    ['course','f0f5ff','02050cb5'],['college','b5d7ff','02050cb5'],
     ['body','c2cbdb','04060a'],['secondary copy','acb8cc','04060a']
   ];
   for (const [name,ink,cover] of pairs) {

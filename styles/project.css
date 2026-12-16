@@ -15,7 +15,6 @@ dd {font-size:1.13rem}
 .next-project a {display:flex; align-items:center; background:#090d16; border:1px solid var(--line); border-radius:1.1rem; margin-bottom:var(--gap); overflow:hidden}
 .next-project img {width:45%}
 .next-project span {padding:1.75rem 5%; font:700 clamp(1.5rem,3vw,3.7rem)/1.1 var(--heading); letter-spacing:-.055em}
-.next-project a:hover {border-color:#7196db}
 @media(max-width:800px) {
   .facts, .story {grid-template-columns:1fr; gap:1.7rem}
   .facts {padding-block:2.4rem}
@@ -25,4 +24,10 @@ dd {font-size:1.13rem}
   .next-project span {display:block}
   .case-intro h1 {font-size:clamp(2.7rem,11.7vw,5rem)}
   .next-project small {margin-bottom:.65rem}
+}
+
+.case-intro h1 {font-size:clamp(3rem,6.9vw,6.3rem)}
+.case-page[data-project="cogni"] {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#38205060,transparent),var(--bg)}
+@media(max-width:800px){
+  .case-intro h1 {font-size:clamp(2.65rem,11.7vw,5rem)}
 }

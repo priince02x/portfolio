@@ -102,14 +102,14 @@
   function preview({ title, source, url, resume = false }) {
     const image = new Image();
     image.src = source;
-    image.alt = resume ? 'Prince Kumar Patel’s one-page technical résumé. Open the PDF for selectable text.' : title + ' certificate for Prince Kumar Patel';
+    image.alt = resume ? 'Prince Kumar Patel’s one-page Resume. Open the PDF for selectable text.' : title + ' certificate for Prince Kumar Patel';
     $('#viewer-heading').textContent = title;
     content.classList.toggle('resume', resume);
     content.replaceChildren(image);
     setZoom(false);
     $('.viewer-contact').hidden = !resume;
     external.href = url;
-    external.textContent = resume ? 'Open PDF' : 'Verify credential';
+    external.textContent = resume ? 'Open PDF' : 'Verify Credential';
     $('.viewer-actions [download]').hidden = !resume;
     dialog.showModal();
     content.scrollTop = 0;
@@ -120,7 +120,7 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (link.hasAttribute('data-resume')) {
-          preview({ title: 'Technical résumé', source: 'assets/images/resume.webp', url: link.href, resume: true });
+          preview({ title: 'Resume', source: 'assets/images/resume.webp', url: link.href, resume: true });
         } else {
           const row = link.closest('.credential');
           preview({ title: $('h3', row).textContent, source: $('img', row).src, url: link.href });

@@ -1,16 +1,15 @@
 // Model-space units are ems. Project the front, back and side walls of each
-// Manrope outline separately, keeping the original heading for layout and selection.
+// letter outline separately, keeping the original heading for layout and selection.
 (() => {
   'use strict';
-  if (!window.Path2D || !window.ResizeObserver || typeof Letterforms === 'undefined') return;
+  if (!window.Path2D || !window.ResizeObserver || typeof SpaceGroteskLetters === 'undefined' || !document.fonts) return;
   const { sin, cos, exp, PI } = Math;
   const limit = n => Math.max(0, Math.min(1,n));
   const smooth = x => limit(x)**2 * (3-2*limit(x));
-  const models = new Map();
+  const models = new WeakMap();
 
-  function geometry(letter) {
-    if (models.has(letter)) return models.get(letter);
-    const paths = Letterforms[letter];
+  function geometry(paths) {
+    if (models.has(paths)) return models.get(paths);
     const xs=[], ys=[];
     for(const line of paths) {
       for(let i=0;i<line.length;i+=2) {xs.push(line[i]); ys.push(line[i+1]);}
@@ -29,7 +28,7 @@
       face.closePath();
     }
     const shape={face,walls,x,y};
-    models.set(letter,shape);
+    models.set(paths,shape);
     return shape;
   }
 
@@ -39,15 +38,15 @@
   }
 
   function drawLetter(c, letter, wait, focus, aim, sweep, tint) {
-    const {shape,x,y,order}=letter;
+    const {shape,x,y,order,hero,accent,violet}=letter;
     const {face,walls}=shape;
     const flip = order%2 ? 1 : -1;
-    const yaw = -.125 + wait*flip*.49 + focus*(aim*.28-.09);
-    const pitch = .248 + wait*(.16+.12*sin(order)) + focus*.16;
+    const yaw = (hero ? -.125 : -.081) + wait*flip*.39 + focus*(aim*.28-.09);
+    const pitch = (hero ? .248 : .175) + wait*(.16+.12*sin(order)) + focus*.16;
     const scale = 1 + wait*(.06*flip-.105) + focus*.055;
     // The same 3D rotation is applied to the outline and its extrusion vector.
     const a=cos(yaw), b=sin(yaw)*sin(pitch), d=cos(pitch);
-    const depth=.156, vy=depth*sin(pitch)/d, vx=(-depth*sin(yaw)*d-b*vy)/a;
+    const depth=hero ? .156 : .134, vy=depth*sin(pitch)/d, vx=(-depth*sin(yaw)*d-b*vy)/a;
     c.save();
     c.translate(x, y+wait*.153*flip - .066*focus);
     c.scale(scale,scale);
@@ -85,7 +84,12 @@
     ]);
     c.strokeStyle=rim; c.lineWidth=.016; c.stroke(face);
     const glint = .105*focus*aim;
-    c.fillStyle=gradient(c.createLinearGradient(-.08,-.365+glint,.045,.353+glint),[
+    const faceLight=c.createLinearGradient(-.08,-.365+glint,.045,.353+glint);
+    c.fillStyle=gradient(faceLight,accent ? (violet ? [
+      [0,'#faf2ff'],[.42,'#d6baff'],[.67,'#ccacff'],[1,'#aa87fc']
+    ] : [
+      [0,'#d6edff'],[.3,'#99d5ff'],[.56,'#78baff'],[.69,'#96caff'],[1,'#568bff']
+    ]) : [
       [0,'#ffffff'],[.29,'#f1f7ff'],[.54,'#d8e6fa'],[.68,'#f7fbff'],[1,'#c3daff']
     ]);
     c.fill(face);
@@ -102,13 +106,13 @@
     c.restore();
   }
 
-  // A glass full stop with a tilted orbit. The far arc passes behind the ball.
+  // The dot over the i in Prince has its own orbit. The far arc passes behind the ball.
   function drawDot(c, ball, cursor, t, entry) {
     const {x,y}=ball;
-    const near = cursor.active*limit(1-Math.hypot(cursor.x-x,cursor.y-y)/.53);
-    const r=.092*(1+.21*near)*(.56+.44*entry);
+    const near = cursor.active*limit(1-Math.hypot(cursor.x-x,cursor.y-y)/.75);
+    const r=.078*(1+.14*near)*(.78+.22*entry);
     c.save();
-    c.translate(x+(cursor.x-x)*near*.24,y+(cursor.y-y)*near*.24-.33*(1-entry));
+    c.translate(x+(cursor.x-x)*near*.15,y+(cursor.y-y)*near*.09-.1*(1-entry));
     c.scale(r,r);
     const flare=gradient(c.createRadialGradient(0,0,.6,0,0,2.52),[[0,'#176fffba'],[1,'#123aff00']]);
     c.fillStyle=flare;c.fillRect(-3,-3,6,6);
@@ -142,108 +146,138 @@
     c.restore();
   }
 
-  const palette=[[255,184,99],[168,210,255],[255,134,93],[81,148,255]];
+  const palette=[[255,197,113],[159,222,255],[255,148,96],[82,139,255]];
   let tint=palette[3];
-  const redraw = [];
+  const redraw=[];
   document.addEventListener('skylight',({detail})=>{
     const {phase,weather}=detail;
     const i=Math.floor(phase), f=phase-i;
-    tint=weather==='Fog' ? [195,214,231] : weather && ['Rain','Storm','Snow','Drizzle'].includes(weather)
-      ? [115,194,255] : palette[i].map((v,k)=>Math.round(v*(1-f)+palette[(i+1)%4][k]*f));
+    const light=palette[i].map((v,k)=>Math.round(v*(1-f)+palette[(i+1)%4][k]*f));
+    document.documentElement.style.setProperty('--scene','rgb('+light+')');
+    tint=weather==='Fog' ? [195,214,231] : ['Rain','Storm','Snow','Drizzle'].includes(weather)
+      ? [115,194,255] : light;
     redraw.forEach(fn=>fn());
   });
 
-  function mount(el) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if(!ctx) return;
+  function mount(el,hero) {
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');
+    if (!ctx) return;
     canvas.className='letter-stage';
     canvas.setAttribute('aria-hidden','true');
     el.append(canvas);
     const cursor={x:0,y:0,active:0};
-    let over=false, glyphs=[],dot,em,scale,elapsed=0,stale=true;
-    const pad=.27;
+    const alphabet=hero ? ManropeLetters : SpaceGroteskLetters;
+    const violet=Boolean(el.closest('[data-project="cogni"]'));
+    const pad=.29, duration=hero ? 1.42 : .88;
+    let over=false, glyphs=[], dot, scale, elapsed=0;
+
     function fit() {
       el.classList.remove('sculpted');
       const style=getComputedStyle(el), box=el.getBoundingClientRect();
-      em=parseFloat(style.fontSize);
+      if (!box.width || !box.height) return;
+      const em=parseFloat(style.fontSize);
       const line=parseFloat(style.lineHeight)/em;
       const layoutScale=parseFloat(style.width)/box.width;
       const layout=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
       const range=document.createRange();
       glyphs=[]; dot=null;
-      // Read actual browser kerning and line breaks, even after a font-size change.
+      // Use browser kerning and line breaks. Fall back to native text for new glyphs.
       while(layout.nextNode()) {
         const node=layout.currentNode;
         for (let j=0; j<node.length; j++) {
           const char=node.data[j];
           if (/\s/.test(char)) continue;
+          if (!alphabet[char]) {glyphs=[]; return;}
           range.setStart(node,j); range.setEnd(node,j+1);
           const rect=range.getBoundingClientRect();
           const left=(rect.left-box.left)*layoutScale/em;
-          const base=(Math.floor((rect.top+rect.height/2-box.top)*layoutScale/(em*line))+.5)*line+.382;
-          if(char==='.') dot={x:left+.15,y:base-.08};
-          else {
-            if(!Letterforms[char]) return;
-            const shape=geometry(char);
-            glyphs.push({shape,x:left+shape.x,y:base+shape.y,order:glyphs.length});
+          const row=Math.floor((rect.top+rect.height/2-box.top)*layoutScale/(em*line));
+          const base=(row+.5)*line+(hero ? .382 : .356);
+          let paths=alphabet[char];
+          if(hero && char==='i'){
+            // Keep the stem. The glass dot replaces just the small upper outline.
+            const mark=paths.find(path=>Math.max(...path.filter((_,i)=>i%2)) < -1120);
+            if (mark) {
+              const xs=mark.filter((_,i)=>i%2===0), ys=mark.filter((_,i)=>i%2);
+              dot={x:left+(Math.min(...xs)+Math.max(...xs))/4000,
+                   y:base+(Math.min(...ys)+Math.max(...ys))/4000,order:glyphs.length};
+              paths=paths.filter(path=>path!==mark);
+            }
           }
+          const shape=geometry(paths);
+          const accent=!hero && node.parentElement.tagName==='SPAN';
+          glyphs.push({shape,x:left+shape.x,y:base+shape.y,order:glyphs.length,hero,accent,violet});
         }
       }
-      scale=em*Math.min(2.5,Math.max(1.55,devicePixelRatio || 1));
+      scale=em*Math.min(2.5,Math.max(1.6,devicePixelRatio || 1));
       const w=box.width*layoutScale/em+2*pad,h=box.height*layoutScale/em+2*pad;
       canvas.width=Math.round(w*scale); canvas.height=Math.round(h*scale);
-      canvas.style.width=w+'em'; canvas.style.height=h+'em';
+      canvas.style.width=w+'em';canvas.style.height=h+'em';
       canvas.style.left=canvas.style.top=-pad+'em';
       ctx.setTransform(scale,0,0,scale,scale*pad,scale*pad);
-      stale=true;
       invalidate();
     }
 
-    function paint(t,p,dt) {
-      if (!dot || !glyphs.length) return;
-      const still=Motion.paused;
-      if(!stale && !over && cursor.active===0 && elapsed>=1.45) return;
-      elapsed=still?2:elapsed+dt;
-      const goal=over && !still?1:0;
-      cursor.active+=(goal-cursor.active)*(1-exp(-dt*12));
-      if(!goal && (cursor.active<.005 || still))cursor.active=0;
-      cursor.x=(p.x+1)*.5*(canvas.width/scale-2*pad);
+    function paint(_time,p,dt) {
+      if(!glyphs.length)return false;
+      const still=Motion.paused, goal=over && !still ? 1 : 0;
+      elapsed=still ? duration : elapsed+dt;
+      cursor.active+=(goal-cursor.active)*(1-exp(-dt*13));
+      if(still || Math.abs(cursor.active-goal)<.004)cursor.active=goal;
+      const w=canvas.width/scale-2*pad;
+      cursor.x=(p.x+1)*.5*w;
       cursor.y=(p.y+1)*.5*(canvas.height/scale-2*pad);
-      const sweep=(elapsed-.24)*(canvas.width/scale+2)/1.13-1;
+      const entry=limit(elapsed/duration);
+      const sweep=(entry-.13)*(w+3)/.85-1.5;
       ctx.clearRect(-pad,-pad,canvas.width/scale+.01,canvas.height/scale+.01);
-      for(const letter of glyphs) {
-        const delay=letter.order*.029;
-        const wait=(1-smooth((elapsed-delay)/.76));
+      for (const letter of glyphs) {
+        const delay=letter.order*.32/glyphs.length;
+        const wait=1-smooth((entry-delay)/.58);
         const dx=cursor.x-letter.x,dy=cursor.y-letter.y;
         const focus=cursor.active*exp(-3.5*(dx*dx+dy*dy));
-        drawLetter(ctx,letter,wait,focus,dx,sweep,tint);
+        drawLetter(ctx,letter,wait,focus,dx,sweep,violet?[196,152,255]:tint);
+        if(dot && dot.order===letter.order) {
+          drawDot(ctx,{x:dot.x,y:dot.y-.066*focus},cursor,elapsed,smooth(entry/.58));
+        }
       }
-      drawDot(ctx,dot,cursor,elapsed,smooth((elapsed-.79)/.55));
-      if(!el.classList.contains('sculpted')) el.classList.add('sculpted');
-      stale=false;
+      el.classList.add('sculpted');
+      // Stay still after the entrance, unless a letter is moving or the orbit is active.
+      return entry<1 || cursor.active!==goal || Boolean(goal && (
+        Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.001 ||
+        (dot && Math.hypot(cursor.x-dot.x,cursor.y-dot.y)<.75)
+      ));
     }
-    const invalidate=Motion.add(el,paint,50);
-    const refresh=()=>{stale=true;invalidate();};
-    redraw.push(refresh);
-    for(const event of ['pointerenter','pointerdown','pointermove']) el.addEventListener(event,()=>{over=true;},{passive:true});
-    for(const event of ['pointerleave','pointercancel']) el.addEventListener(event,()=>{over=false;},{passive:true});
-    el.addEventListener('pointerup',event=>{if (event.pointerType!=='mouse')over=false;});
-    document.addEventListener('motionchange',()=>{over=false;refresh();});
+    const invalidate=Motion.add(el,paint,60);
+    redraw.push(invalidate);
+    function enter(){
+      if(Motion.paused)return;
+      over=true;
+      invalidate();
+    }
+    function leave(){ over=false;invalidate(); }
+    for(const event of ['pointerenter','pointerdown','pointermove'])el.addEventListener(event,enter,{passive:true});
+    for(const event of ['pointerleave','pointercancel'])el.addEventListener(event,leave);
+    el.addEventListener('pointerup',event=>{if(event.pointerType!=='mouse')leave();});
+    document.addEventListener('motionchange',leave);
     new ResizeObserver(fit).observe(el);
     fit();
   }
-  document.fonts.load('700 64px Manrope').then(fonts=>{
-    if(fonts.length)document.querySelectorAll('.metal').forEach(mount);
-  }).catch(()=>{ /* Native headings remain available if the font cannot load. */ });
+  for (const [selector,font] of [['#name','Manrope'],['.metal:not(#name)','"Space Grotesk"']]) {
+    const headings=document.querySelectorAll(selector);
+    if(!headings.length)continue;
+    document.fonts.load('700 64px '+font).then(fonts=>{
+      if(fonts.length)headings.forEach(el=>mount(el,el.id==='name'));
+    }).catch(()=>{ /* The original heading remains visible and selectable. */ });
+  }
 })();
 
-// Section typography is progressive. The unmodified HTML always contains the copy.
+// Subtitles enter once. Text stays accessible without animation.
 (() => {
   if(Motion.paused || !('IntersectionObserver' in window))return;
   const intro=document.querySelector('.intro .lead');
   let sequence=0;
-  for(const node of [...intro.childNodes]){
+  for(const node of Array.from(intro?.childNodes || [])){
     if(node.nodeType!==Node.TEXT_NODE)continue;
     node.replaceWith(...node.data.split(/(\s+)/).map(text=>{
       if(!text.trim())return text;
@@ -260,9 +294,11 @@
       once.unobserve(target);
     }
   },{threshold:.08});
-  for(const el of document.querySelectorAll('#about-title,#projects-title,.skill-list,.credential,[data-rank]'))once.observe(el);
+  const elements=document.querySelectorAll('h3,.story h2,.meta,.label,.facts dt,.grades dt,.profile,summary,.next-project span,[data-rank]');
+  for(const el of elements)once.observe(el);
   // Reveal the actual digits in sequence so the rank never shows a different number.
   const rank=document.querySelector('[data-rank]');
+  if(!rank)return;
   const value=rank.textContent;
   rank.closest('h3').setAttribute('aria-label',rank.closest('h3').textContent);
   rank.replaceChildren(...[...value].map((n,i)=>{

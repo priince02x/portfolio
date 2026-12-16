@@ -15,7 +15,7 @@
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
   *, *::before, *::after {animation:none!important; transition:none!important}
-  .pill:hover, .socials a:hover {transform:none!important}
+
 }
 .paused {scroll-behavior:auto}
 .paused .waiting {opacity:1;transform:none}
@@ -34,18 +34,64 @@
 @media (prefers-reduced-motion:no-preference) {
   .availability span::before {animation:signal 2.7s ease-out infinite}
   .lead span {display:inline-block;animation:word-rise .48s var(--delay) ease-out backwards}
-  #about-title.in-view {transform-origin:left bottom;animation:lift .87s ease-out backwards}
-  .skill-list.in-view details {animation:lift .68s cubic-bezier(.19,1,.22,1) backwards;transform-origin:center top}
-  .skill-list.in-view details:nth-child(2) {animation-delay:.09s}
-  .skill-list.in-view details:nth-child(3) {animation-delay:.18s}
-  .credential.in-view {animation:word-rise .6s ease-out backwards}
+  :is(h3,.story h2,.profile,summary,.next-project span).in-view {
+    transform-origin:left center;
+    animation:lift .6s cubic-bezier(.18,.81,.19,1) backwards
+  }
+  :is(.meta,.label,.facts dt,.grades dt).in-view {animation:word-rise .44s .06s ease-out backwards}
   [data-rank].in-view span {display:inline-block;animation:lift .55s var(--delay) ease-out backwards;color:#b6d5ff}
+  .skill-list details:nth-child(2) summary {animation-delay:.08s}
+  .skill-list details:nth-child(3) summary {animation-delay:.16s}
 }
-@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+:is(h3,.story h2,.profile,.meta,.label,.facts dt,.grades dt,.next-project span) {
+  transition:color .27s,text-shadow .26s,translate .26s
+}
+h3,.story h2 {
+  position:relative;width:fit-content;max-width:100%;
+  text-shadow:0 .035em .02em #657598,0 .09em .15em #02091b72
+}
+.teaser h3 {max-width:calc(100% - 3.4rem)}
+.glass h3 {text-shadow:0 .036em 0 #7c90b4,0 .12em .21em #28407726}
+.story h2 {height:fit-content}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :is(h3,.story h2)::after {
+    content:'';position:absolute;bottom:-.14em;left:0;width:100%;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent),var(--scene),transparent);
+    transform:scaleX(0);transform-origin:var(--x,50%) center;transition:transform .36s
+  }
+  :is(h3,.story h2):hover::after {transform:scaleX(1)}
+  :is(h3,.story h2):hover {
+    text-shadow:0 .046em 0 #486999,0 .1em .68em color-mix(in srgb,var(--accent) 40%,transparent);
+    translate:0 -1px
+  }
+  :is(.meta,.label,.profile,.facts dt,.grades dt):hover {color:#fff; text-shadow:0 0 13px var(--scene)}
+}
+@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
   @supports (background-clip:text) {
-    #projects-title.in-view {
-      background:linear-gradient(110deg,#f5f7ff 28%,#a9c6fc 43%,white 50%,#9ec8ff 58%,#f5f7ff 71%) 0 0 / 350% 100%;
-      background-clip:text;color:transparent;animation:light-pass 1.55s .12s ease-out backwards
+    /* A single reflection follows the letter shapes instead of hiding the title. */
+    :is(.project,.credential,.story,.timeline article,.education) h3.in-view,
+    .story h2.in-view {
+      --face:#f5f7ff;
+      background:linear-gradient(110deg,var(--face) 35%,var(--accent) 44%,#fff 50%,var(--accent) 56%,var(--face) 65%) 0 0 / 340% 100%;
+      background-clip:text;color:transparent;
+      text-shadow:none;filter:drop-shadow(0 .045em .014em #40507999);
+      animation:lift .59s ease-out backwards,light-pass 1.06s .09s ease-out backwards
     }
+    .glass h3.in-view {--face:#070d1e;--accent:#1945a4;filter:drop-shadow(0 .045em .02em #6984b355)}
+    :is(.project,.credential,.story,.timeline article,.education) h3.in-view:hover,
+    .story h2.in-view:hover {
+      background-image:radial-gradient(ellipse 6em 1.35em at var(--x,50%) var(--y,50%),var(--accent),var(--face));
+      background-size:100% 100%;text-shadow:none
+    }
+    .project[data-project="aci"] h3.in-view {
+      background-image:linear-gradient(157deg,#f5f7ff 33%,#67a4ff 45%,#e1faff 50%,#82dfff 54%,#f5f7ff 67%)
+    }
+    .project[data-project="cogni"] h3.in-view {
+      background-image:radial-gradient(circle at 49% 26%,#fff 0 .073em,transparent .25em),
+        radial-gradient(circle at 52% 58%,#fff 0 .08em,transparent .27em),
+        linear-gradient(114deg,#f6f6ff 32%,#a173ff 45%,#ecdeff 50%,#bda4ff 56%,#f6f6ff 68%)
+    }
+    .project:has(a:is([data-hover],:focus-visible,[data-pressed])) h3.in-view,
+    .credential:has(a:is([data-hover],:focus-visible,[data-pressed])) h3.in-view {--face:var(--accent)}
   }
 }

@@ -6,12 +6,12 @@ const Motion = (() => {
   let paused = preference.matches, frame = 0;
   function schedule() {
     if (frame || document.hidden || document.documentElement.classList.contains('in-transit') || document.querySelector('dialog[open]')) return;
-    if ([...tasks.values()].some(t => t.visible && (t.dirty || !paused))) frame = requestAnimationFrame(tick);
+    if ([...tasks.values()].some(t => t.visible && (t.dirty || (!paused && !t.idle)))) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
     frame = 0;
     for (const task of tasks.values()) {
-      if (!task.visible || (!task.dirty && (paused || now - task.last < task.interval - 1))) continue;
+      if (!task.visible || (!task.dirty && (paused || task.idle || now - task.last < task.interval - 1))) continue;
       const dt = paused || !task.last ? 0 : Math.min((now - task.last) / 1000, .072);
       task.last = now;
       task.dirty = false;
@@ -20,7 +20,8 @@ const Motion = (() => {
       p.x += (p.tx - p.x) * ease;
       p.y += (p.ty - p.y) * ease;
       task.time += dt * (1 + p.x * .69);
-      try { task.paint(task.time, p, dt); }
+      // A finished animation can sleep until a resize, visibility or input change.
+      try { task.idle = task.paint(task.time, p, dt) === false; }
       catch (error) { task.visible = false; console.error(error); }
     }
     schedule();
