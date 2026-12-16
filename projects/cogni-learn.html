@@ -15,11 +15,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="../assets/images/cogni.webp" as="image">
+  <link rel="preload" href="../assets/images/cogni-base.webp" as="image">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/project.css">
   <link rel="stylesheet" href="../styles/motion.css">
+  <script defer src="../scripts/motion.js"></script>
   <script defer src="../scripts/site.js"></script>
+  <script defer src="../scripts/art.js"></script>
 </head>
 <body id="top" class="case-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -28,12 +30,13 @@
       <a href="../index.html#home" class="brand" aria-label="Prince Kumar Patel, home"><img src="../assets/mark.svg" width="60" height="40" alt=""></a>
       <nav class="nav" aria-label="Main" id="main-nav">
         <a href="../index.html#home">Home</a>
-        <a href="../index.html#projects" aria-current="location">Projects</a>
         <a href="../index.html#about">About</a>
+        <a href="../index.html#projects" aria-current="location">Projects</a>
         <a href="../index.html#skills">Skills</a>
         <a href="../index.html#credentials">Credentials</a>
       </nav>
       <div class="header-actions">
+        <button type="button" class="circle motion" aria-label="Pause animations" title="Pause animations" hidden><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#pause"></use></svg><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#play"></use></svg></button>
         <button class="sound circle" type="button" aria-pressed="false" aria-label="Ambient sound" title="Turn on ambient sound" hidden>
           <span></span><span></span><span></span><span></span><span></span>
         </button>
@@ -53,7 +56,10 @@
           <a class="pill outline" href="../index.html#projects" data-route>All projects</a>
         </div>
       </header>
-      <img class="case-cover" fetchpriority="high" width="1254" height="625" alt="" src="../assets/images/cogni.webp">
+      <div class="case-cover"><span class="studio" data-art="cogni">
+              <img src="../assets/images/cogni.webp" data-base="../assets/images/cogni-base.webp" width="1254" height="625" fetchpriority="high" alt="A glass book with glowing beads on curved threads">
+              <canvas aria-hidden="true"></canvas>
+            </span></div>
       <dl class="facts">
         <div><dt>My role</dt><dd>Team lead</dd></div>
         <div><dt>Context</dt><dd>Smart India Hackathon · Campus round</dd></div>

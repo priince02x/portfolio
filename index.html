@@ -15,11 +15,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/images/horizon.webp" as="image">
+  <link rel="preload" href="assets/textures/earth.webp" as="image">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/home.css">
   <link rel="stylesheet" href="styles/motion.css">
+  <script defer src="scripts/motion.js"></script>
   <script defer src="scripts/site.js"></script>
+  <script defer src="scripts/art.js"></script>
+  <script defer src="scripts/clock.js"></script>
+  <script defer src="scripts/planets.js"></script>
   <script defer src="scripts/sky.js"></script>
   <script type="application/ld+json">
   {
@@ -40,12 +44,13 @@
       <a href="#home" class="brand" aria-label="Prince Kumar Patel, home"><img src="assets/mark.svg" width="60" height="40" alt=""></a>
       <nav class="nav" aria-label="Main" id="main-nav">
         <a href="#home" aria-current="location">Home</a>
-        <a href="#projects">Projects</a>
         <a href="#about">About</a>
+        <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
         <a href="#credentials">Credentials</a>
       </nav>
       <div class="header-actions">
+        <button type="button" class="circle motion" aria-label="Pause animations" title="Pause animations" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg></button>
         <button class="sound circle" type="button" aria-pressed="false" aria-label="Ambient sound" title="Turn on ambient sound" hidden>
           <span></span><span></span><span></span><span></span><span></span>
         </button>
@@ -59,8 +64,9 @@
       <div class="scenery" aria-hidden="true">
         <img class="landscape" fetchpriority="high" alt="" src="assets/images/horizon.webp" width="1672" height="941">
         <canvas id="sky"></canvas>
-        <div class="light"></div>
+        <div class="shade"></div>
       </div>
+      <div class="sky-drag" aria-hidden="true"></div>
       <div class="shell hero-body">
         <div class="intro">
           <p class="availability"><span></span>Available for internships</p>
@@ -73,63 +79,100 @@
         </div>
         <div class="hero-foot">
           <div class="socials"><a href="https://github.com/prince-singh443" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#github"></use></svg></a><a href="https://www.linkedin.com/in/princekumarpatel" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#linkedin"></use></svg></a><a href="mailto:patelpinku443@gmail.com" aria-label="Email Prince"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mail"></use></svg></a></div>
-          <a class="scroll-hint" href="#projects" aria-label="Scroll to projects"><span class="mouse"></span>Scroll to explore</a>
-          <div class="local-time"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"></use></svg>Kolkata, IN <span class="divider"></span><time data-clock>IST</time></div>
+          <a class="scroll-hint" href="#about" aria-label="Scroll to About me"><span class="mouse"></span>Scroll to explore</a>
+          <div class="time-control" hidden>
+            <button class="local-time" aria-label="Choose sky lighting" aria-expanded="false" aria-controls="time-choices" type="button">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"></use></svg><span id="mode-label">Local time</span><span class="divider"></span><time data-clock></time>
+            </button>
+            <div id="time-choices" role="group" aria-label="Sky lighting" hidden>
+              <button type="button" data-mode="auto" aria-label="Automatic" aria-pressed="true">Automatic</button>
+              <button type="button" data-mode="0" aria-label="Sunrise" aria-pressed="false">Sunrise</button>
+              <button type="button" data-mode="1" aria-label="Daylight" aria-pressed="false">Daylight</button>
+              <button type="button" data-mode="2" aria-label="Sunset" aria-pressed="false">Sunset</button>
+              <button type="button" data-mode="3" aria-label="Midnight" aria-pressed="false">Midnight</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="shell block projects" id="projects" aria-labelledby="projects-title">
-      <div class="reveal"><p class="label">Projects</p><h2 id="projects-title">Selected work<b>.</b></h2></div>
-      <div class="project-grid">
-        <article class="project reveal">
-          <a class="art" href="projects/aci.html" data-route aria-label="Read the ACI Computer Institute case study">
-            <img src="assets/images/aci.webp" loading="lazy" width="1254" height="625" alt="Silver laptop in a blue-lit studio">
-          </a>
-          <p class="meta">Frontend development &nbsp;/&nbsp; Education</p>
-          <h3>ACI Computer Institute</h3>
-          <p>One place for prospective students to compare courses, check eligibility and send an enquiry.</p>
-          <div class="project-links"><a class="under" href="projects/aci.html" data-route>View project</a><a class="quiet" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Live site</a></div>
-        </article>
-        <article class="project reveal">
-          <a class="art" href="projects/cogni-learn.html" data-route aria-label="Read the Cogni Learn case study">
-            <img src="assets/images/cogni.webp" loading="lazy" width="1254" height="625" alt="An illuminated glass book with connected points above its pages">
-          </a>
-          <p class="meta">Smart India Hackathon &nbsp;/&nbsp; Team lead</p>
-          <h3>Cogni Learn</h3>
-          <p>A study workspace that helps students spot gaps in their understanding and decide what to practise next.</p>
-          <div class="project-links"><a class="under" href="projects/cogni-learn.html" data-route>View project</a><a class="quiet" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener">Live site</a></div>
-        </article>
-      </div>
-      <div class="orbit reveal" aria-label="Upcoming project">
-        <p>Coming<br>Soon<b>.</b></p>
-        <video id="orbit" width="980" height="840" poster="assets/images/orbit.webp" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/media/orbit.mp4"></video>
-        <button type="button" class="circle playback" aria-label="Play animation" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pause"></use></svg></button>
       </div>
     </section>
 
     <section class="band" id="about" aria-labelledby="about-title">
       <div class="shell block about">
-        <figure class="portrait reveal">
+        <div class="portrait-wrap reveal">
+          <figure class="portrait">
           <img src="assets/images/prince.webp" loading="lazy" width="880" height="880" alt="Prince Kumar Patel">
           <figcaption>Patna <span></span> Kolkata</figcaption>
-        </figure>
+          </figure>
+        </div>
         <div class="bio reveal">
           <p class="label">About me</p>
           <h2 id="about-title">Hi, I’m Prince<b>.</b></h2>
-          <p>I’m from Patna and study computer science in Kolkata. I like taking a problem apart, testing one idea at a time and explaining the result in plain language.</p>
-          <p>I bring that approach to web development, cricket analytics and algorithms. For Cogni Learn, my team started with a question I’ve asked myself as a student. When I get stuck on a topic, which earlier concept should I revisit?</p>
+          <p>I grew up in Patna and now study computer science in Kolkata. I build websites, explore data and practise algorithms in C.</p>
+          <p>I like breaking a problem into small steps I can test. For Cogni Learn, my team started with a question I often ask myself. When I get stuck, which earlier concept should I revisit?</p>
           <a class="under" href="assets/Prince-Kumar-Patel.pdf" data-resume>View résumé</a>
           <div class="education">
             <h3>Education</h3>
             <p>B.Tech in Computer Science and Engineering (Data Science)</p>
             <p class="muted">Techno Main Salt Lake, Kolkata · MAKAUT<br>2025 – 2029 (expected)</p>
-            <details class="school"><summary>School results · BSEB</summary>
+            <dl class="grades">
+              <div><dt>BSEB · Class XII</dt><dd>81.8%</dd></div>
+              <div><dt>BSEB · Class X</dt><dd>88.6%</dd></div>
+            </dl>
+            <details class="school"><summary>Subject scores</summary>
               <p>Class XII · Mathematics 97/100<br>Class X · Mathematics 99/100, Science 94/100</p>
             </details>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="shell block projects" id="projects" aria-labelledby="projects-title">
+      <div class="gallery-head reveal">
+        <div><p class="label">Projects</p><h2 id="projects-title">Selected work<b>.</b></h2></div>
+        <div class="gallery-tools" hidden>
+          <button class="circle prev" type="button" aria-label="Previous project" aria-controls="project-row"></button>
+          <button class="circle next" type="button" aria-label="Next project" aria-controls="project-row"></button>
+        </div>
+      </div>
+      <div class="project-row reveal" id="project-row" role="region" aria-label="Projects and upcoming work" tabindex="0">
+        <article class="project">
+          <a class="art" href="projects/aci.html" data-route aria-label="Read the ACI Computer Institute case study">
+            <span class="studio" data-art="aci">
+              <img src="assets/images/aci.webp" data-base="assets/images/aci-base.webp" width="1254" height="625" loading="lazy" alt="A laptop displaying a flowing blue and silver wave">
+              <canvas aria-hidden="true"></canvas>
+            </span>
+          </a>
+          <p class="meta">Web development</p>
+          <h3>ACI Computer Institute</h3>
+          <p>A course catalogue where students can check eligibility, compare options and send an enquiry.</p>
+          <div class="project-links"><a class="under" href="projects/aci.html" data-route>View project</a><a class="quiet" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Live site</a></div>
+        </article>
+        <article class="project">
+          <a class="art" href="projects/cogni-learn.html" data-route aria-label="Read the Cogni Learn case study">
+            <span class="studio" data-art="cogni">
+              <img src="assets/images/cogni.webp" data-base="assets/images/cogni-base.webp" width="1254" height="625" loading="lazy" alt="A glass book with glowing beads on curved threads">
+              <canvas aria-hidden="true"></canvas>
+            </span>
+          </a>
+          <p class="meta">SIH · Team lead</p>
+          <h3>Cogni Learn</h3>
+          <p>A study workspace that helps students identify gaps and choose what to practise next.</p>
+          <div class="project-links"><a class="under" href="projects/cogni-learn.html" data-route>View project</a><a class="quiet" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener">Live site</a></div>
+        </article>
+        <article class="project teaser orbit">
+          <div class="sculpture" aria-hidden="true"><video id="orbit" width="980" height="840" poster="assets/images/orbit.webp" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/media/orbit.mp4"></video></div>
+          <h3>Coming<br>Soon<b>.</b></h3>
+        </article>
+        <article class="project teaser glass">
+          <div class="sculpture" aria-hidden="true"><canvas aria-hidden="true" data-sculpture="glass"></canvas></div>
+          <h3>Coming<br>Soon<b>.</b></h3>
+        </article>
+        <article class="project teaser threshold">
+          <div class="sculpture" aria-hidden="true"><img loading="lazy" src="assets/images/threshold.webp" alt="" width="760" height="777"><canvas aria-hidden="true" data-sculpture="threshold"></canvas></div>
+          <h3>Coming<br>Soon<b>.</b></h3>
+        </article>
+      </div>
+      <div class="rail" aria-hidden="true"><span></span></div>
     </section>
 
     <section class="shell block split" id="skills" aria-labelledby="skills-title">
@@ -183,16 +226,16 @@
             <time datetime="2025-12">Dec 2025</time>
             <a class="certificate-link under" href="https://pwskills.com/learn/certificate/730d14c7-16ca-43bf-97bb-f245f9204826" aria-label="View certificate for Generative AI for All" target="_blank" rel="noopener">View certificate</a>
           </li>
+        </ul>
+        <details class="additional">
+          <summary>Additional certificates (3)</summary>
+          <ul class="certificate-list">
           <li class="credential">
             <img loading="lazy" src="assets/certificates/azure.webp" width="92" height="65" alt="">
             <div><h3>Intro to AI in Microsoft Azure</h3><p>Physics Wallah × Microsoft</p></div>
             <time datetime="2026-04">Apr 2026</time>
             <a class="certificate-link under" href="https://pwskills.com/learn/certificate/bf896152-d2a5-4cdc-8be1-bc49712fc9a1" aria-label="View certificate for Intro to AI in Microsoft Azure" target="_blank" rel="noopener">View certificate</a>
           </li>
-        </ul>
-        <details class="additional">
-          <summary>Additional certificates (2)</summary>
-          <ul class="certificate-list">
           <li class="credential">
             <img loading="lazy" src="assets/certificates/data.webp" width="92" height="65" alt="">
             <div><h3>Basics of Data Analytics</h3><p>Physics Wallah × Microsoft</p></div>
@@ -242,9 +285,15 @@
   <dialog id="viewer" aria-labelledby="viewer-heading">
     <div class="viewer-head">
       <h2 id="viewer-heading">Résumé</h2>
+      <button type="button" class="zoom" aria-label="Zoom in" aria-pressed="false">Zoom in</button>
       <button type="button" class="circle close" aria-label="Close preview" autofocus><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button>
     </div>
     <div id="viewer-content"></div>
+    <div class="viewer-contact" hidden>
+      <a class="under" href="mailto:patelpinku443@gmail.com">Email</a>
+      <a class="under" href="https://www.linkedin.com/in/princekumarpatel" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="under" href="https://github.com/prince-singh443" target="_blank" rel="noopener">GitHub</a>
+    </div>
     <div class="viewer-actions"><a id="external" class="under" href="assets/Prince-Kumar-Patel.pdf" target="_blank" rel="noopener">Open PDF</a>
       <a class="pill primary" href="assets/Prince-Kumar-Patel.pdf" download>Download PDF</a>
     </div>

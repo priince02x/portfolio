@@ -14,7 +14,6 @@
 @keyframes seal {to {transform:rotateY(0deg)}}
 @keyframes equalize {from {transform:scaleY(.34)} to {transform:scaleY(1.22)}}
 @keyframes rise {from {transform:translate3d(0,20px,0); opacity:0} to {transform:none; opacity:1}}
-@keyframes breathe {0%,100% {opacity:.3} 50% {opacity:.8}}
 @keyframes wheel {0% {opacity:0; transform:none} 20% {opacity:1} 80%,100% {opacity:0; transform:translateY(8px)}}
 @keyframes unfold {from {opacity:0; transform:perspective(700px) rotateX(-22deg) translateY(-9px)} to {opacity:1; transform:none}}
 @media (prefers-reduced-motion:no-preference) {
@@ -26,7 +25,6 @@
   .intro .actions {animation-delay:.23s}
   .hero-foot {animation:rise .9s .32s backwards}
   .mouse::after {animation:wheel 2s ease infinite}
-  .light {animation:breathe 6s ease-in-out infinite}
   .sound[aria-pressed="true"] span {animation-name:equalize; animation-duration:.52s; animation-direction:alternate; animation-iteration-count:infinite}
   .skill-list details[open] .skill-body {animation:unfold .52s cubic-bezier(.23,1,.32,1)}
   dialog[open] {animation:rise .32s cubic-bezier(.22,1,.36,1)}
@@ -35,6 +33,10 @@
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
   *, *::before, *::after {animation:none!important; transition:none!important}
-  .door, .art::after {display:none}
-  .pill:hover, .art:hover img, .socials a:hover, .orbit video {transform:none!important}
+  .door {display:none}
+  .pill:hover, .socials a:hover {transform:none!important}
 }
+.paused {scroll-behavior:auto}
+.paused .waiting {opacity:1;transform:none}
+.paused *, .paused *::before, .paused *::after {animation:none!important; transition:none!important}
+.paused .door {display:none}

@@ -3,7 +3,6 @@
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = matchMedia('(pointer: fine)');
   const bar = $('.topbar');
   const menu = $('.mobile-toggle');
   const links = $$('.nav a');
@@ -64,23 +63,8 @@
   window.addEventListener('scroll', updateHeader, { passive: true });
   window.addEventListener('resize', updateHeader);
   $('[data-year]').textContent = new Date().getFullYear();
-  const clock = $('[data-clock]');
-  if (clock) {
-    const time = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-      timeZone: 'Asia/Kolkata', hourCycle: 'h23'
-    });
-    const tick = () => {
-      const now = new Date();
-      clock.dateTime = now.toISOString();
-      clock.textContent = time.format(now);
-    };
-    tick();
-    setInterval(() => { if (!document.hidden) tick(); }, 1000);
-  }
-
   // Progressive reveals keep all text available when motion or scripting is disabled.
-  if (!reduced.matches && 'IntersectionObserver' in window) {
+  if (!reduced.matches && !Motion.paused && 'IntersectionObserver' in window) {
     const reveal = new IntersectionObserver(entries => {
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting) continue;
@@ -98,7 +82,7 @@
   // A pair of doors closes over full-page navigation. No delay on anchor links.
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-route]');
-    if (!link || reduced.matches || event.button !== 0 || event.metaKey ||
+    if (!link || Motion.paused || reduced.matches || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
     event.preventDefault();
     if (document.body.classList.contains('leaving')) return;
@@ -109,7 +93,7 @@
   function arrive() {
     document.body.classList.remove('leaving');
     try {
-      if (sessionStorage.getItem('portfolio-entry') === location.pathname && !reduced.matches) {
+      if (sessionStorage.getItem('portfolio-entry') === location.pathname && !reduced.matches && !Motion.paused) {
         document.body.classList.add('entering');
         setTimeout(() => document.body.classList.remove('entering'), 720);
       }
@@ -178,6 +162,19 @@
   const dialog = $('#viewer');
   const content = $('#viewer-content');
   const external = $('#external');
+  const zoom = $('.zoom');
+  const zoomed = () => content.classList.contains('zoomed');
+  function setZoom(on) {
+    content.classList.toggle('zoomed', on);
+    zoom.textContent = on ? 'Zoom out' : 'Zoom in';
+    zoom.setAttribute('aria-label', zoom.textContent);
+    zoom.setAttribute('aria-pressed', String(on));
+    content.scrollTo(0, 0);
+  }
+  zoom.addEventListener('click', () => setZoom(!zoomed()));
+  content.addEventListener('click', event => {
+    if (event.target.tagName === 'IMG') setZoom(!zoomed());
+  });
   function preview({ title, source, url, resume = false }) {
     const image = new Image();
     image.src = source;
@@ -185,6 +182,8 @@
     $('#viewer-heading').textContent = title;
     content.classList.toggle('resume', resume);
     content.replaceChildren(image);
+    setZoom(false);
+    $('.viewer-contact').hidden = !resume;
     external.href = url;
     external.textContent = resume ? 'Open PDF' : 'Verify credential';
     $('.viewer-actions [download]').hidden = !resume;
@@ -226,48 +225,4 @@
       timer = setTimeout(() => { status.textContent = ''; }, 2400);
     });
   }
-
-  // Decode the loop only when needed. A manual pause survives scrolling away.
-  const video = $('#orbit');
-  const poster = $('.orbit');
-  const toggle = $('.playback');
-  let inView = false;
-  let preference = null;
-  function syncVideo() {
-    const auto = !reduced.matches && !navigator.connection?.saveData;
-    const play = (preference ?? auto) && inView && !document.hidden && !dialog.open;
-    if (!play) { video.pause(); return; }
-    if (!video.hasAttribute('src')) video.src = video.dataset.src;
-    video.play().catch(() => { if (video.error) toggle.hidden = true; });
-  }
-  function videoControl() {
-    const playing = !video.paused;
-    if (!playing) video.style.transform = '';
-    toggle.classList.toggle('playing', playing);
-    toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
-  }
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => { preference = video.paused; syncVideo(); });
-  video.addEventListener('play', videoControl);
-  video.addEventListener('pause', videoControl);
-  video.addEventListener('error', () => { toggle.hidden = true; });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      syncVideo();
-    }, {threshold: .05});
-    observer.observe(poster);
-  } else { inView = true; syncVideo(); }
-  document.addEventListener('visibilitychange', syncVideo);
-  reduced.addEventListener('change', () => { preference = null; syncVideo(); });
-  new MutationObserver(syncVideo).observe(dialog, {attributes:true, attributeFilter:['open']});
-
-  poster.addEventListener('pointermove', event => {
-    if (!finePointer.matches || reduced.matches || video.paused) return;
-    const box = poster.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - .5;
-    const y = (event.clientY - box.top) / box.height - .5;
-    video.style.transform = 'rotateX(' + (-8*y) + 'deg) rotateY(' + (10*x) + 'deg) scale(1.015)';
-  });
-  poster.addEventListener('pointerleave', () => { video.style.transform = ''; });
 })();

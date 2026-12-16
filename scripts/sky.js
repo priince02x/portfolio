@@ -1,149 +1,222 @@
-// The star field is stored in 3D camera space and projected on a transparent sky.
-// The satellite travels on an inclined circular orbit, hidden behind the planet.
 (() => {
   'use strict';
-  const canvas = document.querySelector('#sky');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
-
-  const stage = canvas.parentElement;
-  const hero = document.querySelector('.hero');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sky = document.querySelector('.landscape');
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const TAU = Math.PI * 2;
-  let width, height, cx, cy, radius, stars, scale, frame = 0;
-  let visible = true, elapsed = 0, last = 0;
-  const orb = document.createElement('canvas');
-  orb.width = orb.height = 72;
-  const ink = orb.getContext('2d');
-  const gradient = ink.createRadialGradient(36,36,0,36,36,36);
-  gradient.addColorStop(0, '#fff');
-  gradient.addColorStop(.1, '#def6ff');
-  gradient.addColorStop(.22, '#68bcffcc');
-  gradient.addColorStop(.44, '#317bff44');
-  gradient.addColorStop(1, '#1c60ff00');
-  ink.fillStyle = gradient;
-  ink.fillRect(0,0,72,72);
-
-  function resize() {
-    width = stage.clientWidth;
-    height = stage.clientHeight;
-    const ratio = Math.min(devicePixelRatio || 1, 1.65);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    const [alignX, alignY] = getComputedStyle(sky).objectPosition.split(' ').map(s => parseFloat(s)/100);
-    scale = Math.max(width / 1672, height / 941);
-    const offsetX = (width - 1672 * scale) * alignX;
-    const offsetY = (height - 941 * scale) * alignY;
-    cx = offsetX + 1199 * scale;
-    cy = offsetY + 393 * scale;
-    radius = 303 * scale;
-    stage.style.setProperty('--sun-x', (offsetX + 970*scale) + 'px');
-    stage.style.setProperty('--sun-y', (offsetY + 213*scale) + 'px');
-    let seed = 701;
-    const random = () => (seed = seed*16807 % 2147483647) / 2147483647;
-    stars = Array.from({length:Math.min(330, Math.round(width*height/4100))}, () => {
-      const z = .66 + random()*2;
-      return {
-        x: (random() - .5) * width * z * 1.14,
-        y: (random() - .55) * height * z,
-        z, a: .18 + random() * .6, phase: random() * TAU
-      };
-    });
-    draw();
-  }
-
-  function orbitPoint(angle) {
-    // Rotate the orbital plane around two axes, then apply perspective.
-    const elevation = .205 + pointer.y * .055;
-    const tilt = -.46 + pointer.x * .055;
-    const x = Math.cos(angle) * radius * 1.69;
-    const y = Math.sin(angle) * radius * 1.69;
-    const z = Math.cos(elevation) * y;
-    const k = radius * 7 / (radius * 7 - z);
-    const v = Math.sin(elevation) * y;
-    const dx = k * (x * Math.cos(tilt) - v * Math.sin(tilt));
-    const dy = k * (x * Math.sin(tilt) + v * Math.cos(tilt));
-    return { x:cx+dx, y:cy+dy, size:k, hidden:z < 0 && dx*dx + dy*dy < radius*radius };
-  }
-
-  function draw() {
-    if (!width || !height) return;
-    ctx.clearRect(0,0,width,height);
-    if (motion.matches) return;
-    ctx.fillStyle = '#c4dcff';
-    for (const s of stars) {
-      const x = width / 2 + (s.x - pointer.x*29 + elapsed*1.4/s.z + .58*width*s.z)
-        % (1.16*width*s.z) / s.z - .58*width;
-      const y = height*.36 + (s.y - pointer.y*19) / s.z;
-      if (y > height*.72 || (x-cx)**2 + (y-cy)**2 < radius**2) continue;
-      const a = .66 + .32*Math.sin(s.phase + elapsed/s.z);
-      ctx.globalAlpha = s.a*a;
-      const size = Math.min(1.25, .93/s.z);
-      ctx.beginPath();
-      ctx.arc(x,y,size,0,TAU);
-      ctx.fill();
-    }
-    const angle = 1.79 - elapsed * TAU/24;
-    let prev = orbitPoint(angle);
-    const head = prev;
-    ctx.lineWidth = .95;
-    ctx.strokeStyle = '#83c5ff';
-    for (let i=1; i<=42; i++) {
-      const next = orbitPoint(angle + i*.012);
-      if (!prev.hidden && !next.hidden) {
-        ctx.globalAlpha = .64 * (1-i/42)**2;
-        ctx.beginPath();
-        ctx.moveTo(prev.x,prev.y);
-        ctx.lineTo(next.x,next.y);
-        ctx.stroke();
-      }
-      prev = next;
-    }
-    if (!head.hidden) {
-      const diameter = 24 * head.size;
-      ctx.globalAlpha = .97;
-      ctx.drawImage(orb,head.x-diameter/2,head.y-diameter/2,diameter,diameter);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function update(now) {
-    const dt = Math.min(.05,(now - last)/1000);
-    if (dt >= .015) {
-      last = now;
-      elapsed += dt;
-      pointer.x += (pointer.tx-pointer.x) * dt * 5;
-      pointer.y += (pointer.ty-pointer.y) * dt * 5;
-      draw();
-    }
-    frame = requestAnimationFrame(update);
-  }
-  function playback() {
-    cancelAnimationFrame(frame);
-    if (motion.matches) draw();
-    if (visible && !document.hidden && !motion.matches) {
-      last = performance.now();
-      frame = requestAnimationFrame(update);
-    }
-  }
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    pointer.tx = e.clientX/width - .5;
-    pointer.ty = e.clientY/height - .5;
+  const $ = selector => document.querySelector(selector);
+  const frame = $('.scenery'), canvas = $('#sky'), hit = $('.sky-drag');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !('ResizeObserver' in window)) { hit.hidden = true; return; }
+  const control = $('.time-control'), toggle = $('.local-time');
+  const choices = $('#time-choices'), label = $('#mode-label'), clock = $('[data-clock]');
+  const TAU = Math.PI*2, sin = Math.sin, cos = Math.cos;
+  const clamp = v => Math.min(1, Math.max(0,v));
+  const wrap = x => ((x%4)+4)%4;
+  const weight = (n,i) => Math.max(0,1-Math.abs(wrap(n-i+2)-2));
+  const nowPhase = () => SkyClock.lighting(SkyClock.localHour(new Date()));
+  const slow = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
+  let mode='auto', phase=nowPhase(), goal=phase, invalidate=()=>{};
+  const plates=[0,1,2,3].map(i=>{
+    const img=new Image();
+    img.className='terrain';
+    img.alt='';
+    img.decoding='async';
+    img.fetchPriority=weight(phase,i)>0?'high':'low';
+    img.src='assets/sky/phase-'+i+'.webp';
+    frame.insertBefore(img,canvas);
+    return img;
   });
-  hero.addEventListener('pointerleave', () => { pointer.tx = pointer.ty = 0; });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      playback();
-    }).observe(hero);
+  function clockTick(){
+    const now=new Date();
+    clock.dateTime=now.toISOString();
+    clock.textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    goal=mode==='auto'?SkyClock.lighting(SkyClock.localHour(now)):Number(mode);
+    toggle.title=mode==='auto'?'Automatic · Your local time':'Preview · '+label.textContent;
+    toggle.setAttribute('aria-label','Choose sky lighting. '+toggle.title+(clock.hidden?'':' '+clock.textContent));
+    if(Motion.paused) phase=goal;
+    invalidate();
   }
-  document.addEventListener('visibilitychange', playback);
-  motion.addEventListener('change', playback);
-  addEventListener('resize', resize);
-  resize();
-  playback();
+  function menu(open){
+    choices.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.addEventListener('click',()=>menu(choices.hidden));
+  choices.addEventListener('click',event=>{
+    const choice=event.target.closest('button');
+    if(!choice)return;
+    for(const el of choices.children) el.setAttribute('aria-pressed',String(choice===el));
+    mode=choice.dataset.mode;
+    label.textContent=mode==='auto'?'Local time':choice.textContent;
+    clock.hidden=mode!=='auto';
+    $('.divider').hidden=clock.hidden;
+    menu(false);
+    toggle.focus({preventScroll:true});
+    clockTick();
+  });
+  document.addEventListener('pointerdown',e=>{if(!control.contains(e.target))menu(false);});
+  control.addEventListener('focusout',e=>{if(!control.contains(e.relatedTarget))menu(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!choices.hidden){menu(false);toggle.focus({preventScroll:true});}
+  });
+  clockTick();
+  setInterval(()=>{if(!document.hidden)clockTick();},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)clockTick();});
+  window.addEventListener('pageshow',clockTick);
+
+  let W,H,r,cx,cy,scale,earth,moon,textures,drag=null,turns=.071,orbit=.68,tilt=0;
+  let radiusLimit=slow?340:576;
+  let lastSurface=-1,renderTime=0,lastPhase=-1;
+  function resize(){
+    W=frame.clientWidth; H=frame.clientHeight;
+    const mobile=matchMedia('(max-width:760px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches;
+    // Keep the hiker just below the planet without stretching the landscape.
+    const overscan=H*16/9-W;
+    if(overscan>0)frame.style.setProperty('--crop',100*clamp((.717*H*16/9-.545*W)/overscan)+'%');
+    frame.style.setProperty('--copy-edge',Math.ceil($('.intro').getBoundingClientRect().right)+'px');
+    scale=Math.min(devicePixelRatio||1,slow?1:1.65,Math.sqrt(2600000/(W*H)));
+    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    cx=W*(mobile ? .5 : .711); cy=H*(mobile ? .489 : .425);
+    r=Math.min(W*(mobile ? .263 : .163),H*(mobile ? .255 : .284));
+    hit.style.setProperty('--depth',Math.round(H)+'px');
+    const size=Math.min(radiusLimit,Math.max(180,Math.ceil(r*scale*2)));
+    if(textures && (!earth || Math.abs(size-earth.canvas.width)>18)) {
+      earth=new Planets.Sphere(size,textures);
+      moon=new Planets.Sphere(Math.min(150,Math.round(size*.31)),textures,true);
+    }
+    lastSurface=-1;
+    invalidate();
+  }
+  const sizing=new ResizeObserver(resize);
+  sizing.observe(frame);
+  sizing.observe($('.intro'));
+  hit.addEventListener('pointerdown',e=>{
+    if(Motion.paused || !e.isPrimary || e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,spin:turns,theta:orbit};
+    hit.setPointerCapture(e.pointerId);
+    hit.classList.add('dragging');
+  });
+  hit.addEventListener('pointermove',e=>{
+    if(!drag||Motion.paused||!e.isPrimary)return;
+    const amount=(e.clientX-drag.x)/r;
+    turns=drag.spin-amount*.22;
+    orbit=drag.theta-amount*1.55;
+    tilt=Math.max(-.46,Math.min(.46,(e.clientY-drag.y)/r*.55));
+  });
+  function release(){drag=null;hit.classList.remove('dragging');}
+  hit.addEventListener('lostpointercapture',release);
+  document.addEventListener('motionchange',()=>{if(Motion.paused){release();phase=goal;}});
+  const stars=Array.from({length:slow?190:520},()=>[Math.random(),Math.random()*.73,Math.random()**4,Math.random()*TAU]);
+  function glow(x,y,radius,col,stops){
+    const gradient=ctx.createRadialGradient(x,y,0,x,y,radius);
+    for(const [at,alpha] of stops)gradient.addColorStop(at,'rgba('+col+','+alpha+')');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+  }
+  function sunlight(x,y,col,exposure,front){
+    if(exposure<=0)return;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=exposure*(front ? .43 : 1);
+    glow(x,y,r*.99,col,[[0,1],[.12,.72],[.28,.37],[.59,.11],[1,0]]);
+    glow(x,y,r*.36,'255,249,238',[[0,.96],[.3,.61],[.64,.12],[1,0]]);
+    ctx.translate(x,y);
+    const ray=ctx.createLinearGradient(0,0,r*.74,0);
+    ray.addColorStop(0,'rgba(255,250,235,.54)');ray.addColorStop(1,'rgba(255,243,220,0)');
+    ctx.fillStyle=ray;
+    for(let i=0;i<16;i++){
+      const len=i%8===0?.98:i%2===0?.47:.21;
+      ctx.beginPath();ctx.moveTo(0,-1.3);ctx.lineTo(len*r,0);ctx.lineTo(0,1.3);ctx.fill();ctx.rotate(TAU/16);
+    }
+    if(!front){ctx.fillStyle='#fff8e7';ctx.beginPath();ctx.arc(0,0,.118*r,0,TAU);ctx.fill();}
+    ctx.restore();
+  }
+  function orbitPoint(a){
+    const s=1/(1-.18*sin(a)),x=1.56*r*cos(a)*s,y=.52*r*sin(a)*s;
+    return [x*.947+y*.32,y*.947-x*.32,.19*r*s];
+  }
+  function track(front){
+    ctx.beginPath();
+    for(let i=0;i<=124;i++){
+      const [x,y]=orbitPoint((front?0:Math.PI)+i*Math.PI/124);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    const g=ctx.createLinearGradient(-1.55*r,0,1.55*r,0);
+    for(const t of [0,.28,.55,.84,1]) g.addColorStop(t,'rgba(161,203,255,'+(.115+.32*(.5+.5*cos(4*t+orbit)))+')');
+    ctx.strokeStyle=g;ctx.lineWidth=Math.max(.62,r*.003);ctx.stroke();
+  }
+  function paint(time,p,dt){
+    if(!earth)return;
+    const delta=wrap(goal-phase+2)-2;
+    phase=Motion.paused || Math.abs(delta)<.0004?goal:wrap(phase+delta*(1-Math.exp(-dt*5.4)));
+    if(phase!==lastPhase){
+      const i=Math.floor(phase);
+      for(let k=0;k<4;k++){
+        plates[k].style.zIndex=(k===i?'0':'1');
+        plates[k].style.opacity=k===i?'1':String(weight(phase,k));
+      }
+    }
+    const bright=weight(phase,1), dark=weight(phase,3), sunrise=weight(phase,0), sunset=weight(phase,2);
+    const warm=sunrise+sunset;
+    if(!drag){turns+=dt/88;orbit-=dt*TAU/30;tilt*=Math.exp(-dt*2.7);}
+    const angle=phase*TAU/4+.19*cos(phase*TAU/4)+.095*sin(time*.37)+p.x*.17;
+    const radius=r*(1.031+.077*warm-.12*dark);
+    const sx=-cos(angle)*radius, sy=-sin(angle)*radius;
+    const lightColor=[
+      255-70*bright,
+      224*bright+169*sunrise+113*sunset+175*dark,
+      255*bright+81*sunrise+94*sunset+220*dark
+    ].map(Math.round).join(',');
+    const orientation=-.286+tilt+p.y*.122;
+    const azimuth=angle+.30*cos(angle)-orientation;
+    const depth=bright*.63-warm*.29-dark*1.47;
+    const factor=1/Math.hypot(1,depth);
+    const [mx,my,mr]=orbitPoint(orbit);
+    const start=performance.now();
+    if(lastSurface<0 || start-lastSurface>=(slow?47:23) || phase!==lastPhase || drag || Motion.paused){
+      lastSurface=start;
+      earth.render(turns,turns*1.051+.042,[-cos(azimuth)*factor,-sin(azimuth)*factor,depth*factor,
+        1-.53*dark,1-.183*warm-.3*dark,1-.29*warm,bright]);
+      const ml=[-cos(angle)*.93-.31,-.79-.38*bright,.32+dark*.31];
+      const normalize=Math.hypot(...ml);
+      moon.render(orbit/TAU-.24,0,[...ml.map(n=>n/normalize),.94+.18*warm,1-.09*warm,1.09-.36*warm,0]);
+      renderTime=.92*renderTime+.08*(performance.now()-start);
+      if(renderTime>14 && radiusLimit>336){radiusLimit-=80;renderTime=0;resize();}
+    }
+    lastPhase=phase;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#d4eaff';
+    for(const [x,y,size,t] of stars){
+      ctx.globalAlpha=(.10+dark*.67+warm*.26)*(.55+.43*sin(time*(.85+size)+t));
+      const a=.58+size*1.29;
+      ctx.fillRect(x*W+sin(t+time*.13)*4+p.x*size*8,y*H+cos(t+time*.17)*3+p.y*size*7,a,a);
+    }
+    ctx.globalAlpha=1;
+    ctx.save();
+    ctx.translate(cx+p.x*r*.038,cy+p.y*r*.032+sin(time*.36)*r*.013);
+    glow(0,0,r*1.52,'39,126,255',[[0,0],[.62,.78],[.66,.86],[.68,.49],[.79,.13],[1,0]]);
+    sunlight(sx,sy,lightColor,1-dark,false);
+    track(false);
+    const lunar=()=>moon.draw(ctx,mx,my,mr,-.285);
+    if(sin(orbit)<0)lunar();
+    earth.draw(ctx,0,0,r,orientation);
+    ctx.beginPath();ctx.arc(0,0,r-.2,0,TAU);
+    ctx.strokeStyle='rgba(165,221,255,.77)';ctx.lineWidth=1;ctx.stroke();
+    sunlight(sx,sy,lightColor,1-dark,true);
+    if(dark>.01){
+      const gx=-cos(angle)*r,gy=-sin(angle)*r;
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=dark;
+      glow(gx,gy,r*.51,'50,142,255',[[0,.99],[.17,.51],[.47,.12],[1,0]]);
+      glow(gx,gy,r*.069,'217,249,255',[[0,1],[.22,.81],[1,0]]);
+      ctx.restore();
+    }
+    track(true);
+    if(sin(orbit)>=0)lunar();
+    ctx.restore();
+  }
+  Promise.all([Planets.maps(),plates[Math.round(phase)%4].decode()]).then(([data])=>{
+    textures=data;
+    resize();
+    invalidate=Motion.add(hit,paint,slow?30:60);
+    paint(0,{x:0,y:0},0);
+    frame.classList.add('ready');
+    control.hidden=false;
+  }).catch(()=>{frame.classList.remove('ready');hit.hidden=true;});
 })();

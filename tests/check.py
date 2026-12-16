@@ -32,7 +32,7 @@ class Website(unittest.TestCase):
     def test_links(self):
         for path, page in self.pages.items():
             for tag, element in page.tags:
-                for key in ("href", "src", "data-src", "poster"):
+                for key in ("href", "src", "data-src", "data-base", "poster"):
                     if key not in element:
                         continue
                     raw = element[key]
@@ -69,6 +69,22 @@ class Website(unittest.TestCase):
             for a in page.all("a"):
                 if a.get("target") == "_blank":
                     self.assertIn("noopener", a.get("rel", ""))
+
+    def test_hero_and_gallery(self):
+        page = self.pages[ROOT / "index.html"]
+        sections = [item.get("id") for item in page.all("section")]
+        self.assertEqual(sections[:4], ["home", "about", "projects", "skills"])
+        modes = [b for b in page.all("button") if "data-mode" in b]
+        self.assertEqual([b["data-mode"] for b in modes], ["auto", "0", "1", "2", "3"])
+        self.assertEqual([b["data-mode"] for b in modes if b["aria-pressed"] == "true"], ["auto"])
+        cards = [a["class"] for a in page.all("article") if a.get("class", "").startswith("project")]
+        self.assertEqual(cards[:2], ["project", "project"])
+        self.assertEqual(sum("teaser" in a for a in cards), 3)
+        self.assertEqual([a["data-art"] for _, a in page.tags if "data-art" in a], ["aci", "cogni"])
+        self.assertEqual(len(list((ROOT / "assets/sky").glob("phase-*.webp"))), 4)
+        for name in ["earth", "sea", "night", "clouds", "moon"]:
+            header = (ROOT / "assets/textures" / f"{name}.webp").read_bytes()[:12]
+            self.assertEqual(header[8:], b"WEBP")
 
     def test_content_and_downloads(self):
         main = ROOT / "index.html"

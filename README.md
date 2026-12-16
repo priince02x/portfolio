@@ -24,17 +24,21 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the résumé dialog in sync. Replace the next-project artwork only when a project is ready to share.
 
-## Accessibility and performance
+## Interaction and accessibility
 
-Images and fonts are served locally. The sky uses perspective projection and suspends outside the hero. The video loads close to the viewport, and motion respects the operating system's reduced motion setting. Audio is opt-in. Use the keyboard to check menu links, expandable skills, project navigation and modal focus.
+The sky starts on Automatic, using each visitor’s device clock. Select the local time to preview a different sky. The four light settings model a general day and do not use location permissions. Drag the sky sideways to spin Earth and move the Moon. Vertical gestures remain available for scrolling on touchscreens.
 
-Font licenses for DM Sans, DM Mono and Manrope are included in `assets/fonts/`. Artwork, portrait, résumé and personal records are for this portfolio.
+The header controls motion and ambient sound separately. The motion setting follows the system preference by default and remembers an explicit pause within a tab. Audio starts only after a click. Each scene stops drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
+
+The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The résumé and certificates have a native dialog with image zoom, Escape to close and direct links to the original document or credential.
 
 ## Code walkthrough
 
-1. Start in `index.html` with the header and the section IDs. Every menu link targets a real section. Follow the project links into the two files in `projects/`.
-2. Read `styles/base.css` for the shared colours, type, header and buttons. Then open `styles/home.css` and `styles/project.css` for page-specific layouts.
-3. Open `scripts/site.js` to trace a click from the mobile menu, a credential row or the résumé link. The two kinds of previews share one native dialog.
-4. Open `scripts/sky.js` to see how the screen coordinates are computed from camera depth and the cursor. The Orbit artwork is a separate muted video with independent playback controls.
-5. Review `styles/motion.css` for the doors, disclosure transitions and reduced motion rules.
-6. Run `python3 tests/check.py`, `node --check scripts/site.js` and `node --check scripts/sky.js`. The Python tests validate local paths, landmarks, IDs, metadata and media. They do not contact external sites.
+1. Follow the page order in `index.html`. The profile and education precede the projects row. The work itself is described in `projects/`.
+2. Use `styles/base.css` for shared typography, spacing and navigation. The dark gradient in `styles/home.css` extends to the measured end of the text. Keep it in place when updating imagery.
+3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation, the sound switch and document previews are in `scripts/site.js`.
+4. Inspect `scripts/clock.js` for lighting intervals. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
+5. Open `scripts/art.js` for the laptop wave, glass book, portrait, kinetic posters and scroll controls.
+6. Run `python3 tests/check.py` and `node --test tests/sky.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, time zones, scene transitions and colour contrast. Also review the layout on a small phone and a wide screen.
+
+The DM Sans, DM Mono and Manrope licenses are in `assets/fonts/`. The planet texture sources and license are listed in `assets/textures/NOTICE.txt`. The portrait, documents, personal records and artwork are for this portfolio.
