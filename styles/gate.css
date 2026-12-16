@@ -1,0 +1,31 @@
+/* Hinged leaves share a single vanishing point. Nothing is mounted at rest. */
+.in-transit {scroll-behavior:auto;overflow-x:clip}
+.in-transit main {will-change:transform;pointer-events:none}
+.project-gate {
+  --light:#258fff;
+  position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;
+  display:flex;align-items:stretch;perspective:max(84vw,82vh);
+  background:rgba(0,3,10,var(--dim,0));touch-action:none
+}
+.gate-leaf {
+  width:calc(50% + .5px);flex:none;height:100%;position:relative;
+  transform-origin:left center;transform-style:preserve-3d;will-change:transform;
+  background:#060a12;backface-visibility:hidden;
+}
+.gate-leaf:nth-child(2) {margin-left:-1px;transform-origin:right center}
+.gate-leaf canvas {position:absolute;inset:0;width:100%;height:100%}
+.gate-leaf::after {
+  content:'';position:absolute;left:100%;top:0;width:clamp(18px,3vw,46px);height:100%;
+  transform-origin:left;transform:rotateY(90deg);
+  background:linear-gradient(90deg,#fff,var(--light) 4%,#132037 11%,#040612 47%,#445374 69%,#070e1a 87%,var(--light));
+  box-shadow:0 0 30px var(--light)
+}
+.gate-leaf:nth-child(2)::after {left:auto;right:100%;transform-origin:right;transform:rotateY(-90deg)}
+.gate-glint {position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background: radial-gradient(ellipse 42% 1.2% at center,#fff,transparent 75%),
+    radial-gradient(ellipse 4% 89% at center,#fff,transparent 30%),
+    radial-gradient(ellipse 31% 54% at center,var(--light),transparent 76%)}
+@media (prefers-reduced-motion:reduce), (forced-colors:active), print {
+  .project-gate{display:none}
+  .in-transit main{transform:none!important}
+}

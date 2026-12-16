@@ -38,7 +38,13 @@ Select Local time to preview Sunrise, Daylight, Sunset or Midnight. Select Autom
 - The browser requests current weather from [Open-Meteo](https://open-meteo.com/) every 15 minutes in a visible Automatic session. It sends rounded coordinates without cookies or a referring URL. The service receives the network address of the request. Model estimates determine cloud cover, wind drift, fog, rain, storms and snow. A failed or stale forecast leaves the solar cycle running. There is no location tracking on a server for this site.
 - The data is adapted for animation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review [API usage terms](https://open-meteo.com/en/terms) before reusing this personal site commercially.
 
-The header controls motion and ambient sound separately. The motion setting follows the system preference by default and remembers an explicit pause within a tab. Audio starts only after a click. Each scene stops drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
+### Motion and navigation
+
+The site is silent. The operating system’s reduced motion setting disables the gate, letter movement and continuous animation. The sky, portrait and illustrations stop drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
+
+The name and contact heading use extruded Manrope outlines. Light moves over the letters once when they enter the viewport. Move the pointer over a letter to tilt it, or over the blue dot to see its orbit. The text remains selectable and available to screen readers. Printing, forced colours and browsers without canvas use the original headings.
+
+ACI sends a blue wave into the central lock. Cogni Learn uses violet threads and glass beads. The leaves close on the current page, then open on the destination. The transition uses a short-lived session storage entry with the destination path, animation direction, project and timestamp. Direct links and modified clicks use the browser’s normal navigation.
 
 The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The résumé and certificates have a native dialog with image zoom, Escape to close and direct links to the original document or credential.
 
@@ -46,9 +52,11 @@ The projects row supports swipe, drag, previous and next controls, arrow keys, H
 
 1. Follow the page order in `index.html`. The profile and education precede the projects row. The work itself is described in `projects/`.
 2. Use `styles/base.css` for shared typography, spacing and navigation. The dark gradient in `styles/home.css` extends to the measured end of the text. Keep it in place when updating imagery.
-3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation, the sound switch and document previews are in `scripts/site.js`.
+3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation and document previews are in `scripts/site.js`.
 4. Inspect `scripts/clock.js` for wall time and solar position. The public-domain IANA city table is in `scripts/zones.js`. Weather requests and drawing are in `scripts/weather.js` and `scripts/atmosphere.js`. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
 5. Open `scripts/art.js` for the laptop wave, glass book, portrait, kinetic posters and scroll controls.
-6. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.
+6. See `scripts/lock.js` for the plates and rotating rings, `scripts/gate.js` for navigation and `styles/gate.css` for the hinges.
+7. `scripts/type.js` projects the letter outlines from `scripts/glyphs.js`. The generated file is checked in. To introduce a new character, update the character list in `tools/letterforms.py` and run `python3 tools/letterforms.py` with fontTools and GDAL installed.
+8. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.
 
 The DM Sans, DM Mono and Manrope licenses are in `assets/fonts/`. The planet texture sources and license are listed in `assets/textures/NOTICE.txt`. The portrait, documents, personal records and artwork are for this portfolio.

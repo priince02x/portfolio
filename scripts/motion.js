@@ -2,14 +2,10 @@
 const Motion = (() => {
   'use strict';
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const button = document.querySelector('.motion');
   const tasks = new Map();
   let paused = preference.matches, frame = 0;
-  function recall() {
-    try { paused = preference.matches || sessionStorage.getItem('pause-motion') === 'yes'; } catch {}
-  }
   function schedule() {
-    if (frame || document.hidden || document.querySelector('dialog[open]')) return;
+    if (frame || document.hidden || document.documentElement.classList.contains('in-transit') || document.querySelector('dialog[open]')) return;
     if ([...tasks.values()].some(t => t.visible && (t.dirty || !paused))) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
@@ -58,25 +54,18 @@ const Motion = (() => {
     return () => { item.dirty = true; schedule(); };
   }
   function refresh() {
+    paused = preference.matches;
     document.documentElement.classList.toggle('paused', paused);
-    button.title = paused ? 'Resume animations' : 'Pause animations';
-    button.setAttribute('aria-label', button.title);
-    button.hidden = false;
     for (const item of tasks.values()) { item.last = 0; item.dirty = true; }
     document.dispatchEvent(new Event('motionchange'));
     schedule();
   }
-  button.addEventListener('click', () => {
-    paused = !paused;
-    try { sessionStorage.setItem('pause-motion', paused ? 'yes' : 'no'); } catch {}
-    refresh();
-  });
-  preference.addEventListener('change', () => { recall(); refresh(); });
+  preference.addEventListener('change', refresh);
+  document.addEventListener('gatechange',refresh);
   document.addEventListener('visibilitychange', refresh);
   const dialog = document.querySelector('dialog');
   if (dialog) new MutationObserver(refresh).observe(dialog, {attributes:true, attributeFilter:['open']});
-  window.addEventListener('pageshow', event => { if (event.persisted) { recall(); refresh(); } });
-  recall();
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   refresh();
   return {add, get paused() { return paused; }};
 })();

@@ -16,11 +16,14 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/images/cogni-base.webp" as="image">
-  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/base.css?v=4">
   <link rel="stylesheet" href="../styles/project.css">
-  <link rel="stylesheet" href="../styles/motion.css">
-  <script defer src="../scripts/motion.js"></script>
-  <script defer src="../scripts/site.js"></script>
+  <link rel="stylesheet" href="../styles/motion.css?v=4">
+  <link rel="stylesheet" href="../styles/gate.css">
+  <script defer src="../scripts/lock.js"></script>
+  <script defer src="../scripts/gate.js"></script>
+  <script defer src="../scripts/motion.js?v=4"></script>
+  <script defer src="../scripts/site.js?v=4"></script>
   <script defer src="../scripts/art.js"></script>
 </head>
 <body id="top" class="case-page">
@@ -36,10 +39,6 @@
         <a href="../index.html#credentials">Credentials</a>
       </nav>
       <div class="header-actions">
-        <button type="button" class="circle motion" aria-label="Pause animations" title="Pause animations" hidden><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#pause"></use></svg><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#play"></use></svg></button>
-        <button class="sound circle" type="button" aria-pressed="false" aria-label="Ambient sound" title="Turn on ambient sound" hidden>
-          <span></span><span></span><span></span><span></span><span></span>
-        </button>
         <a class="talk pill outline" href="../index.html#contact">Let’s talk <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#message"></use></svg></a>
         <button class="mobile-toggle circle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#close"></use></svg></button>
       </div>
@@ -53,7 +52,7 @@
         <p>A learning workspace that connects practice questions, topic relationships and revision planning.</p>
         <div class="actions">
           <a class="pill primary" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener">Visit live site</a>
-          <a class="pill outline" href="../index.html#projects" data-route>All projects</a>
+          <a class="pill outline" href="../index.html#projects" data-route="cogni" data-back>All projects</a>
         </div>
       </header>
       <div class="case-cover"><span class="studio" data-art="cogni">
@@ -83,7 +82,7 @@
       </section>
     </article>
     <nav class="next-project reveal" aria-label="More work">
-      <a data-route href="aci.html"><img loading="lazy" alt="" src="../assets/images/aci.webp" width="1254" height="625">
+      <a data-route="aci" href="aci.html"><img loading="lazy" alt="" src="../assets/images/aci.webp" width="1254" height="625">
         <span><small class="label">Next project</small>ACI Computer Institute</span>
       </a>
     </nav>
@@ -94,6 +93,5 @@
     <div class="socials"><a href="https://github.com/prince-singh443" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#github"></use></svg></a><a href="https://www.linkedin.com/in/princekumarpatel" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#linkedin"></use></svg></a><a href="mailto:patelpinku443@gmail.com" aria-label="Email Prince"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mail"></use></svg></a></div>
     <a href="#top" class="under">Back to top</a>
   </footer>
-  <div class="door" aria-hidden="true"><div></div><div></div></div>
 </body>
 </html>

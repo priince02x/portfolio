@@ -86,6 +86,45 @@ class Website(unittest.TestCase):
             header = (ROOT / "assets/textures" / f"{name}.webp").read_bytes()[:12]
             self.assertEqual(header[8:], b"WEBP")
 
+    def test_silent_header_and_project_transitions(self):
+        routes = {"aci.html": "aci", "cogni-learn.html": "cogni"}
+        for path, page in self.pages.items():
+            scripts = [Path(urlsplit(el["src"]).path).name for el in page.all("script") if "src" in el]
+            self.assertLess(scripts.index("lock.js"), scripts.index("gate.js"))
+            self.assertFalse(page.all("audio"))
+            for btn in page.all("button"):
+                self.assertFalse({"sound", "motion"} & set(btn.get("class", "").split()))
+            for a in page.all("a"):
+                dest = urlsplit(a["href"])
+                if dest.scheme or a.get("target"):
+                    self.assertNotIn("data-route", a)
+                elif "data-back" in a:
+                    self.assertEqual(dest.fragment, "projects")
+                    self.assertEqual(a["data-route"], routes[path.name])
+                elif Path(dest.path).name in routes:
+                    self.assertEqual(a.get("data-route"), routes[Path(dest.path).name])
+            if path.name in routes:
+                self.assertTrue(any("data-back" in a for a in page.all("a")))
+        for js in (ROOT / "scripts").glob("*.js"):
+            self.assertNotRegex(js.read_text(encoding="utf-8"), r"AudioContext|createOscillator\(")
+
+    def test_heading_outlines(self):
+        page = self.pages[ROOT / "index.html"]
+        titles = [el["id"] for _, el in page.tags if "metal" in el.get("class", "").split()]
+        self.assertEqual(titles, ["name", "contact-title"])
+        scripts = [Path(urlsplit(el["src"]).path).name for el in page.all("script") if "src" in el]
+        self.assertLess(scripts.index("glyphs.js"), scripts.index("type.js"))
+        self.assertLess(scripts.index("type.js"), scripts.index("sky.js"))
+        outlines = (ROOT / "scripts/glyphs.js").read_text(encoding="utf-8")
+        chars = re.findall(r"^  '(.)': (\[.+\]),$", outlines, re.M)
+        self.assertTrue(set("PrinceKumarPatelLet’stalk") <= {char for char, _ in chars})
+        for char, data in chars:
+            loops = json.loads(data)
+            self.assertTrue(loops, char)
+            for points in loops:
+                self.assertGreaterEqual(len(points), 6)
+                self.assertEqual(len(points) % 2, 0)
+
     def test_content_and_downloads(self):
         main = ROOT / "index.html"
         home = self.pages[main]

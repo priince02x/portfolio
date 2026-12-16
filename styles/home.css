@@ -321,3 +321,13 @@ dialog::backdrop {background:#010208cc; backdrop-filter:blur(12px)}
   h1 span {color:CanvasText}
   .shade,.landscape,.terrain,#sky {display:none}
 }
+
+/* Layout and accessible names come from the original, selectable headings. */
+.metal {position:relative;width:max-content;max-width:100%;isolation:isolate}
+#name {letter-spacing:-.034em}
+.letter-stage {position:absolute;pointer-events:none;max-width:none;display:none;filter:drop-shadow(0 .04em .043em #0105119c)}
+@media screen and (forced-colors:none) {
+  .metal.sculpted, .metal.sculpted span, .metal.sculpted b {color:transparent;background:none;text-shadow:none}
+  .metal.sculpted .letter-stage {display:block}
+  .metal.sculpted ::selection, .metal.sculpted::selection {background:#114ebc;color:#fff}
+}

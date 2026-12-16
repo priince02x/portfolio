@@ -74,6 +74,9 @@
     report=nextReport;
     if(auto && !choices.hidden)displayConditions();
     if(!redraw)return;
+    document.dispatchEvent(new CustomEvent('skylight',{
+      detail:{phase:goal,weather:report?.kind}
+    }));
     if(Motion.paused || resuming) phase=goal;
     invalidate();
   }
