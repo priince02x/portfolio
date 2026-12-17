@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 44">
-  <path fill="#fff" fill-rule="evenodd" d="M11 3h20c8.6 0 12.9 4.8 11 13-2.3 9.4-8.4 13-17 13h-9.7L12.4 41H2L7.2 19.8h19.7c3 0 4.9-1.5 5.5-4.1.6-2.5-.7-4.1-3.4-4.1H8.9Z"/>
-  <path fill="#5489ff" d="M43 15 55 3h13L49 21.8 60 41H48.2l-8.8-16.6z"/>
-  <path fill="#fff" d="M28 32q5-1 10-4.3L35 41H25.9z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 44" role="img" aria-labelledby="pkp">
+  <title id="pkp">PKP</title>
+  <g transform="translate(8 3) skewX(-11)">
+    <path id="p" fill="#f6f9ff" fill-rule="evenodd" d="M0 0h18.5C26 0 31 4.8 31 12.7S26 26 18.5 26H10v12H0V15h18c2 0 3.3-1 3.3-3.1S20 8.5 18 8.5H0Z"/>
+    <path fill="#6196ff" d="M34 0h10v14L55.5 0h12L51.6 18.3 67.5 38H55L44 23.5V38H34Z"/>
+    <use href="#p" x="69"/>
+  </g>
 </svg>

@@ -39,7 +39,9 @@ class Website(unittest.TestCase):
                     raw = element[key]
                     url = urlsplit(raw)
                     if url.scheme:
-                        self.assertIn(url.scheme, ("mailto", "https"), raw)
+                        self.assertIn(url.scheme, ("mailto", "https", "tel"), raw)
+                        if url.scheme == "tel":
+                            self.assertRegex(url.path, r"^\+91[0-9]{10}$")
                         continue
                     target = (path.parent / unquote(url.path)).resolve() if url.path else path
                     self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), str(target))
@@ -178,6 +180,46 @@ class Website(unittest.TestCase):
         resumes = {a["href"] for a in home.all("a") if "download" in a or "data-resume" in a}
         self.assertEqual(len(resumes), 1)
         self.assertEqual(urlsplit(resumes.pop()).path, "assets/Prince-Kumar-Patel.pdf")
+
+    def test_brand_and_profiles(self):
+        for path, page in self.pages.items():
+            source = path.read_text(encoding="utf-8")
+            self.assertIn('alt="PKP"', source)
+            self.assertIn('assets/favicon.svg', source)
+            canonical = next(el for el in page.all("link") if el.get("rel") == "canonical")
+            self.assertTrue(canonical["href"].startswith("https://priince02x.github.io/portfolio/"))
+            handles = {anchor["href"] for anchor in page.all("a")}
+            self.assertIn("https://github.com/priince02x", handles)
+            self.assertIn("https://www.linkedin.com/in/priince02x/", handles)
+            for url in handles:
+                target = urlsplit(url)
+                if target.netloc == "x.com":
+                    self.assertEqual(target.path, "/priince02x")
+                if target.netloc == "github.com" and "acicomputermaker" not in url:
+                    self.assertEqual(target.path.split("/")[1], "priince02x")
+        for logo in ("mark.svg", "favicon.svg"):
+            tree = ElementTree.parse(ROOT / "assets" / logo)
+            self.assertEqual(tree.find("{*}title").text, "PKP")
+
+    def test_readable_resume_and_project_links(self):
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        template = re.search(r'<template id="resume-document">(.*?)</template>', home, re.S)[1]
+        self.assertNotIn("<img", template)
+        for label in ["Technical skills", "Achievements", "ACI Computer Institute", "Cogni Learn"]:
+            self.assertIn(label, template)
+        code = (ROOT / "scripts/site.js").read_text(encoding="utf-8")
+        self.assertNotIn("resume.webp", code)
+        live = "https://cogni-learn-forge.vercel.app/"
+        card = re.search(r'<article class="project" data-project="cogni">(.*?)</article>', home, re.S)[1]
+        self.assertEqual(card.count(live), 1)
+        self.assertIn("Live on Vercel", card)
+        self.assertIn(live, template)
+        for name in ["cogni-learn", "aci"]:
+            case = (ROOT / "projects" / f"{name}.html").read_text(encoding="utf-8")
+            self.assertIn('class="case-overview"', case)
+            self.assertIn('aria-label="Open full-size project screenshot"', case)
+            if name == "cogni-learn":
+                self.assertIn("Live on Vercel", case)
 
     def test_content_and_downloads(self):
         main = ROOT / "index.html"

@@ -92,7 +92,7 @@ h3 {font-weight:600; font-size: clamp(1.24rem, 1.75vw, 1.75rem); line-height: 1.
 .topbar {position: fixed; top: 0; left: 0; right: 0; z-index: 12; border-bottom: 1px solid transparent; background:linear-gradient(#030610f5,#030610b8 80%,#030610a8); transition:border-color .3s}
 .header-inner {height: var(--bar); display: grid; grid-template-columns: minmax(3.75rem,1fr) auto minmax(max-content,1fr); align-items: center; margin: auto; transition: height .3s}
 .brand {display: block; justify-self: start}
-.brand img {width: 3.7rem}
+.brand img {width:5.1rem}
 .topbar.scrolled, .topbar.expanded, .case-page .topbar {background: #04060af2; border-color: #ffffff12; backdrop-filter: blur(22px) saturate(125%)}
 .topbar.scrolled .header-inner {height: 4.6rem}
 .nav {display: flex; align-items: center; gap: clamp(1.45rem, 3vw, 3.8rem)}
@@ -125,7 +125,7 @@ h3 {font-weight:600; font-size: clamp(1.24rem, 1.75vw, 1.75rem); line-height: 1.
   .nav a {font:700 1.52rem var(--heading); padding:.9rem 0; border-bottom:1px solid var(--line)}
   .nav a[aria-current] {color:var(--ice)}
   .nav a::after {display:none}
-  .brand img {width:3.05rem}
+  .brand img {width:4.4rem}
   .header-actions .circle, .talk {min-height:2.7rem; height:2.7rem}
   .header-actions .circle {width:2.7rem}
 }
@@ -143,7 +143,7 @@ h3 {font-weight:600; font-size: clamp(1.24rem, 1.75vw, 1.75rem); line-height: 1.
 @media (max-width: 375px) {
   .pill:not(.talk) {padding:.85rem .96rem; font-size:.9rem}
   .talk {padding:.65rem .9rem}
-  .brand img {width:2.65rem}
+  .brand img {width:3.81rem}
   .actions {gap:.52rem}
 }
 

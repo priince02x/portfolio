@@ -22,7 +22,7 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 ## Maintain
 
-Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the published PDF and its preview in sync. When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the selectable text in the resume-document template in sync. Both use the public portfolio URL [priince02x.github.io/portfolio](https://priince02x.github.io/portfolio/). When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
 
 ## Interaction and accessibility
 
@@ -48,7 +48,7 @@ ACI sends a blue wave into the central lock. Cogni Learn uses violet threads and
 
 Buttons react to pointer position, keyboard focus and touch presses. Only the primary groups of pill buttons follow the pointer. See `scripts/interaction.js` and `styles/interaction.css` for feedback and reset behaviour.
 
-The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume, certificates and event result use a native dialog with image zoom and Escape to close. Local certificate files are available without signing in. The verification link opens the issuer page. Copy Email uses the Clipboard API on HTTPS and selects the address if the browser rejects the request.
+The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume opens as responsive, selectable HTML with text zoom. The same dialog offers image zoom for certificates and the event result. Escape closes the viewer. Local certificate files are available without signing in. The verification link opens the issuer page. Copy Email uses the Clipboard API on HTTPS and selects the address if the browser rejects the request.
 
 ## Code walkthrough
 

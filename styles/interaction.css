@@ -84,8 +84,8 @@
 .scroll-hint:is([data-hover],:focus-visible,:active,[data-pressed]) .mouse {transform:translateY(3px);filter:drop-shadow(0 0 6px var(--scene))}
 
 /* Text actions and icon-specific responses */
-:is(.socials,.viewer-contact) a[href*="github.com"] {--shine:#fff;--halo:#d8e6ff}
-:is(.socials,.viewer-contact) a[href*="linkedin.com"] {--shine:#6abaff;--halo:#1485ff}
+.socials a[href*="github.com"] {--shine:#fff;--halo:#d8e6ff}
+.socials a[href*="linkedin.com"] {--shine:#6abaff;--halo:#1485ff}
 a[href^="mailto:"] {--shine:#8cd8ff;--halo:#3a93ff}
 .socials a:is([data-hover],:focus-visible,:active,[data-pressed]) {
   color:var(--shine);translate:0 -3px;filter:drop-shadow(0 0 8px var(--halo,var(--scene)))

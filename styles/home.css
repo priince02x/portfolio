@@ -210,10 +210,72 @@ dialog::backdrop {background:#010208cc; backdrop-filter:blur(12px)}
 #viewer-content {background:#151b26;scrollbar-color:#79869a #141a24;overflow:auto;display:flex;align-items:flex-start}
 #viewer-content, #viewer-content img {max-height:max(10rem,calc(94dvh - 14rem))}
 #viewer-content img {width:auto;object-fit:contain;margin-inline:auto;cursor:zoom-in;flex-shrink:0}
-#viewer-content.resume img {width:min(100%,44rem)}
 .viewer-head .zoom {font-size:.95rem;white-space:nowrap;color:#d1e1ff;min-height:44px}
-.viewer-contact {display:flex;justify-content:center;gap:1.55rem;padding-top:1rem}
 #viewer-content.zoomed img {max-height:none; width:max(160%,56rem); max-width:none;cursor:zoom-out}
+
+/* Use native text in the resume. Only credentials and result images need image zoom. */
+#viewer-content:focus-visible {outline-offset:-3px}
+dialog.reading-resume[open] {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  width:min(95vw,56rem);max-width:95vw;height:min(94dvh,74rem);overflow:hidden
+}
+.reading-resume .viewer-head,.reading-resume .viewer-actions {padding-block:.72rem}
+.reading-resume #viewer-content {
+  display:block;max-height:none;overscroll-behavior:contain;
+  color-scheme:light;background:#fff;scrollbar-color:#869abb #edf1f8
+}
+.resume-sheet {
+  padding:clamp(1.4rem,3.35vw,3rem) clamp(1.25rem,4.3vw,3.65rem);
+  font:400 1rem/1.55 'DM Sans',sans-serif;color:#253855;overflow-wrap:anywhere;
+  -webkit-user-select:text;user-select:text
+}
+.zoomed .resume-sheet {font-size:1.28rem}
+.resume-sheet h2 {
+  font:700 2.05em/1.12 'DM Sans',sans-serif;color:#101c35;letter-spacing:-.035em;
+  margin-bottom:.24em;text-wrap:balance
+}
+.resume-sheet header p {font-size:1.06em;line-height:1.45;text-wrap:pretty}
+.resume-sheet h3 {
+  display:flex;align-items:center;gap:1em;margin:1.55em 0 .7em;
+  font:700 .92em/1.28 'DM Sans',sans-serif;color:#134ea8;
+  letter-spacing:.052em;text-transform:uppercase;text-wrap:balance
+}
+.resume-sheet h3::after {content:"";height:1px;flex:1;background:#bacce7}
+.resume-sheet strong,.resume-sheet dt {font-weight:700;color:#101c35}
+.resume-sheet a {
+  color:#134ea8;text-decoration:underline;text-decoration-color:#a3bde5;
+  text-underline-offset:.18em;font-weight:700;--shine:#092c75
+}
+.resume-sheet a:is(:hover,:focus-visible,:active,[data-hover]) {color:#092c75;text-decoration-color:currentColor}
+.resume-sheet a:focus-visible {outline-color:#0e5bd0;outline-offset:2px}
+.resume-contact,.resume-links,.resume-row {display:flex;align-items:baseline;flex-wrap:wrap;gap:.18em 1.12em}
+.resume-contact,.resume-links {font-size:.97em}
+.resume-contact {margin:.76em 0 .25em}
+.resume-row {justify-content:space-between}
+.resume-sheet dl>div {display:grid;grid-template-columns:10em 1fr;gap:.25em}
+.resume-sheet dl>div+div,.resume-sheet p+p,.resume-row+p,.resume-sheet li+li {margin-top:.32em}
+.resume-sheet p+p:has(strong),.resume-sheet ul+.resume-row {margin-top:1em}
+.resume-sheet ul {margin-top:.4em;padding-left:1.1em}
+.resume-sheet li::marker {color:#134ea8}
+@media(max-width:680px) {
+  dialog.reading-resume[open] {border-radius:.95rem;max-height:96dvh;height:96dvh}
+  .reading-resume .viewer-head,.reading-resume .viewer-actions {padding:.58rem .83rem;gap:.45rem}
+  .reading-resume .viewer-actions .pill {padding:.72rem 1rem;font-size:.9rem}
+  .resume-sheet {padding:1.35rem 1.1rem;font-size:.98rem}
+  .resume-sheet h2 {font-size:1.7em}
+  .resume-sheet dl>div {display:block}
+  .resume-sheet dl>div+div {margin-top:.7em}
+  .resume-sheet h3 {font-size:.9em}
+  .resume-row {flex-direction:column}
+  .resume-links,.resume-contact {row-gap:.42em}
+}
+@media(max-width:360px) {
+  .resume-sheet {padding-inline:.91rem}
+  .reading-resume .viewer-actions .pill {padding-inline:.75rem}
+}
+@media(max-height:460px) {
+  .reading-resume .viewer-head,.reading-resume .viewer-actions {padding-block:.26rem}
+}
 
 @media (min-aspect-ratio: 19/9) and (min-width:1100px) {
   .hero-body {min-height: max(46vw,100svh)}
@@ -362,7 +424,6 @@ dialog::backdrop {background:#010208cc; backdrop-filter:blur(12px)}
   .gallery-head {gap:.4rem}
   .gallery-tools .circle {width:2.38rem;height:2.38rem}
   .local-time {padding:.35rem .53rem;gap:.31rem;font-size:.8rem}
-  .viewer-contact {gap:1.15rem}
   .local-time:has(time:not([hidden])) #mode-label,.local-time .divider {display:none}
   .local-time .icon {display:block;width:16px;height:16px}
   .hero .actions {gap:.6rem}

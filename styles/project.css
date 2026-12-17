@@ -1,43 +1,74 @@
-.case-intro {padding: calc(var(--bar) + clamp(3.5rem,7vw,8rem)) 0 clamp(2.5rem,5vw,6rem)}
-.case-intro h1 {font-size:clamp(3.2rem,7.35vw,9rem); letter-spacing:-.048em; word-spacing:.038em}
-.case-intro h1+p {max-width:47ch; font-size:clamp(1.16rem,1.8vw,1.62rem); letter-spacing:-.022em; color:var(--text); margin:1.65rem 0 2.2rem}
+/* Keep the project artwork alongside the introduction and the product UI with the work it illustrates. */
 .case-page {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#0f255159,transparent),var(--bg)}
-.case-cover {width:100%; border-radius:1.25rem; border:1px solid var(--line)}
-.facts {display:grid; grid-template-columns:.65fr 1fr 1.3fr; gap:2.2rem; padding-block:3.5rem}
-dt {color:var(--ice); font:.8rem var(--mono); text-transform:uppercase; letter-spacing:.09em; margin-bottom:1rem}
-dd {font-size:1.13rem}
-.story {display:grid; grid-template-columns:1fr 1.3fr; gap:3rem; border-top:1px solid var(--line); padding-block:clamp(3.5rem,6.5vw,7rem)}
-.story h2 {font-size:clamp(2rem,3.4vw,3.8rem); max-width:15ch}
-.story p {font-size:clamp(1.07rem,1.4vw,1.35rem); line-height:1.68; color:var(--text); max-width:54ch}
-.story p+p, .story .under {margin-top:1.5rem}
+.case-page[data-project="cogni"] {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#38205060,transparent),var(--bg)}
+.case-overview,.contribution.story {
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  align-items:center;gap:clamp(2rem,5vw,5rem)
+}
+.case-overview {padding:calc(var(--bar) + clamp(3rem,5.5vw,5.6rem)) 0 clamp(2.5rem,4.5vw,4.5rem)}
+.case-intro h1 {font-size:clamp(2.6rem,5.24vw,5.1rem);letter-spacing:-.048em;word-spacing:.04em}
+.case-intro h1+p {
+  margin:1.36rem 0 1.85rem;max-width:43ch;font-size:clamp(1.06rem,1.43vw,1.36rem);
+  line-height:1.55;letter-spacing:-.012em;color:var(--text);text-wrap:pretty
+}
+.case-intro .actions {gap:.7rem}
+.case-intro .pill {padding:.86rem 1.25rem;min-height:3.18rem;font-size:.96rem}
+.case-cover,.case-screen {width:100%;max-width:31rem;justify-self:center}
+.case-cover {border-radius:1.2rem;border:1px solid var(--line);box-shadow:0 22px 64px -32px #000b}
+.facts {
+  display:grid;grid-template-columns:.8fr 1fr 1.5fr;gap:2.2rem;
+  padding-block:clamp(2rem,3.2vw,3.25rem);border-top:1px solid var(--line)
+}
+dt {color:var(--ice);font:.8rem var(--mono);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.8rem}
+dd {font-size:1.1rem}
+.story {display:grid;grid-template-columns:1fr 1.3fr;gap:3rem;border-top:1px solid var(--line);padding-block:clamp(3.5rem,5.5vw,6rem)}
+.story h2 {font-size:clamp(2rem,3.4vw,3.8rem);max-width:15ch}
+.story p {font-size:clamp(1.07rem,1.35vw,1.27rem);line-height:1.68;color:var(--text);max-width:54ch}
+.story p+p,.story .under,.contribution h2+p {margin-top:1.3rem}
 .journey section+section {margin-top:2.1rem}
 .journey h3 {margin-bottom:.6rem}
-.next-project a {display:flex; align-items:center; background:#090d16; border:1px solid var(--line); border-radius:1.1rem; margin-bottom:var(--gap); overflow:hidden}
-.next-project img {width:45%}
-.next-project span {padding:1.75rem 5%; font:700 clamp(1.5rem,3vw,3.7rem)/1.1 var(--heading); letter-spacing:-.055em}
-@media(max-width:800px) {
-  .facts, .story {grid-template-columns:1fr; gap:1.7rem}
-  .facts {padding-block:2.4rem}
-  dt {margin-bottom:.6rem}
-  .next-project a {display:block}
-  .next-project img {width:100%}
-  .next-project span {display:block}
-  .case-intro h1 {font-size:clamp(2.7rem,11.7vw,5rem)}
-  .next-project small {margin-bottom:.65rem}
+.case-screen a {
+  display:block;position:relative;border-radius:1.1rem;background-color:#0c1323;
+  border:1px solid var(--line);padding:clamp(.45rem,.85vw,.82rem);cursor:zoom-in
 }
-
-.case-intro h1 {font-size:clamp(3rem,6.9vw,6.3rem)}
-.case-page[data-project="cogni"] {background:radial-gradient(ellipse 85% 43rem at 78% -3rem,#38205060,transparent),var(--bg)}
-@media(max-width:800px){
-  .case-intro h1 {font-size:clamp(2.65rem,11.7vw,5rem)}
+.case-screen a::after {
+  content:"↗";display:grid;place-items:center;position:absolute;top:-.65rem;right:-.65rem;
+  width:2rem;height:2rem;background:#050a14ed;color:#fff;border-radius:50%;border:1px solid #fffa
 }
-
-.case-screen {margin:0 auto clamp(3.5rem,6.5vw,7rem);max-width:60rem}
-.case-screen a {display:block;border-radius:1.1rem;background-color:#0c1323;border:1px solid var(--line);padding:clamp(.48rem,1.3vw,1.2rem);cursor:zoom-in}
 .case-screen img {border-radius:.55rem;width:100%}
-.case-screen figcaption {color:var(--text);margin:1.05rem auto 0;text-align:center;font-size:.96rem;max-width:54ch;text-wrap:balance}
+.case-screen figcaption {color:var(--text);margin:1rem auto 0;text-align:center;font-size:.94rem;max-width:48ch;text-wrap:balance}
 .case-screen a:is([data-hover],:focus-visible,:active) {border-color:var(--accent);box-shadow:0 14px 45px -25px var(--accent)}
-@media (max-width:480px) {
+.next-project a {
+  display:flex;align-items:center;gap:clamp(1rem,2.8vw,2.7rem);background:#090d16;
+  border:1px solid var(--line);border-radius:1.1rem;margin-bottom:var(--gap);
+  padding:clamp(.6rem,1.2vw,1rem);overflow:hidden
+}
+.next-project img {width:min(31%,12rem);border-radius:.7rem}
+.next-project span {font:700 clamp(1.1rem,2.35vw,2.25rem)/1.13 var(--heading);letter-spacing:-.035em}
+.next-project .label {margin-bottom:.45rem}
+@media(max-width:1130px) {
+  .case-intro .pill {padding:.8rem .96rem;font-size:.91rem;gap:.48rem}
+  .case-overview {gap:2rem}
+}
+@media(max-width:860px) {
+  .case-overview,.contribution.story,.facts,.story {grid-template-columns:minmax(0,1fr);gap:1.7rem}
+  .case-cover,.case-screen {max-width:min(93%,26rem)}
+  .case-intro h1 {font-size:clamp(2.52rem,10vw,4.2rem)}
+  .case-intro h1+p {max-width:52ch;margin:1.18rem 0 1.5rem}
+  .story h2 {max-width:23ch}
+  .facts {gap:1.5rem}
+  dt {margin-bottom:.5rem}
+}
+@media(max-width:480px) {
+  .case-overview {padding-top:calc(var(--bar) + 2rem);padding-bottom:2rem}
+  .case-cover {max-width:min(88%,21rem)}
+  .case-intro .actions {gap:.55rem}
   .case-page[data-project="aci"] .case-intro .actions {display:grid;grid-template-columns:auto 1fr}
   .case-page[data-project="aci"] .case-intro .actions [data-back] {grid-column:1/-1}
+  .next-project .label {font-size:.73rem}
+  .case-intro .pill {padding-inline:.85rem;font-size:.87rem}
+  .case-screen figcaption {font-size:.88rem}
+}
+@media(max-width:355px) {
+  .case-intro .pill {padding-inline:.7rem}
 }

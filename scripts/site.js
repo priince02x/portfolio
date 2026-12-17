@@ -88,33 +88,42 @@
   const external = $('#external');
   const zoom = $('.zoom');
   const zoomed = () => content.classList.contains('zoomed');
-  function setZoom(on) {
+  const resumeDocument = $('#resume-document');
+  function setZoom(on, preservePosition = false) {
+    const portion = preservePosition ? content.scrollTop / Math.max(1, content.scrollHeight) : 0;
     content.classList.toggle('zoomed', on);
     zoom.textContent = on ? 'Zoom out' : 'Zoom in';
     zoom.setAttribute('aria-label', zoom.textContent);
     zoom.setAttribute('aria-pressed', String(on));
-    content.scrollTo(0, 0);
+    content.scrollTo(0, portion * content.scrollHeight);
   }
-  zoom.addEventListener('click', () => setZoom(!zoomed()));
+  zoom.addEventListener('click', () => setZoom(!zoomed(), dialog.classList.contains('reading-resume')));
   content.addEventListener('click', event => {
     if (event.target.tagName === 'IMG') setZoom(!zoomed());
+    if (event.target.closest('a[data-route]') && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      dialog.close();
+    }
   });
   function preview({ title, source, url, resume = false, result = false }) {
-    const image = new Image();
-    image.src = source;
-    image.alt = result ? 'Unstop result for Prince Kumar Patel, Treasure Hunt round, Rank 3, not shortlisted.' : resume ? 'Prince Kumar Patel’s one-page Resume. Open the PDF for selectable text.' : title + ' certificate for Prince Kumar Patel';
     $('#viewer-heading').textContent = title;
-    content.classList.toggle('resume', resume);
-    content.replaceChildren(image);
-    setZoom(false);
-    $('.viewer-contact').hidden = !resume;
-    $('.result-note').hidden = !result;
+    dialog.classList.toggle('reading-resume', resume);
     content.classList.toggle('result', result);
+    if (resume) {
+      // Keep text selectable and reflow it at the visitor’s font size, including on phones.
+      content.replaceChildren(resumeDocument.content.cloneNode(true));
+    } else {
+      const image = new Image();
+      image.alt = result ? 'Unstop result for Prince Kumar Patel, Treasure Hunt round, Rank 3, not shortlisted.' : title + ' certificate for Prince Kumar Patel';
+      image.src = source;
+      content.replaceChildren(image);
+    }
+    $('.result-note').hidden = !result;
     external.href = url;
     external.textContent = resume ? 'Open PDF' : result ? 'View Event on Unstop' : 'Verify Credential';
     $('.viewer-actions [download]').hidden = !resume;
+    setZoom(false);
     dialog.showModal();
-    content.scrollTop = 0;
+    content.scrollTo(0, 0);
   }
   if (dialog.showModal) {
     for (const link of $$('[data-resume], .certificate-link, [data-result]')) {
@@ -122,7 +131,7 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (link.hasAttribute('data-resume')) {
-          preview({ title: 'Resume', source: 'assets/images/resume.webp?v=6', url: link.href, resume: true });
+          preview({ title: 'Resume', url: link.href, resume: true });
         } else if (link.hasAttribute('data-result')) {
           const eventLink = link.closest('article').querySelector('.rank-line a');
           preview({ title: 'Samsung Galaxy AI Treasure Hunt 2026', source: link.href, url: eventLink.href, result: true });
@@ -132,6 +141,9 @@
         }
       });
     }
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) content.replaceChildren();
+    });
     $('.close', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
       const rect = dialog.getBoundingClientRect();
