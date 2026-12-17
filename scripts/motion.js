@@ -4,12 +4,18 @@ const Motion = (() => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const tasks = new Map();
   let paused = preference.matches, frame = 0;
+  const dialog = document.querySelector('dialog');
   function covered() {
-    return document.hidden || document.documentElement.classList.contains('in-transit') || !!document.querySelector('dialog[open]');
+    return document.hidden || document.documentElement.classList.contains('in-transit') || dialog?.open;
   }
   function schedule() {
     if (frame || covered()) return;
-    if ([...tasks.values()].some(t => t.visible && (t.dirty || (!paused && !t.idle)))) frame = requestAnimationFrame(tick);
+    for (const task of tasks.values()) {
+      if (task.visible && (task.dirty || (!paused && !task.idle))) {
+        frame = requestAnimationFrame(tick);
+        break;
+      }
+    }
   }
   function tick(now) {
     frame = 0;
@@ -43,6 +49,7 @@ const Motion = (() => {
     function follow(event) {
       if (paused) return;
       const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) return;
       pointer.tx = Math.max(-1, Math.min(1, (event.clientX - box.left) * 2 / box.width - 1));
       pointer.ty = Math.max(-1, Math.min(1, (event.clientY - box.top) * 2 / box.height - 1));
     }
@@ -74,7 +81,6 @@ const Motion = (() => {
   preference.addEventListener('change', refresh);
   document.addEventListener('gatechange',refresh);
   document.addEventListener('visibilitychange', refresh);
-  const dialog = document.querySelector('dialog');
   if (dialog) new MutationObserver(refresh).observe(dialog, {attributes:true, attributeFilter:['open']});
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   refresh();

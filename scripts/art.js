@@ -7,17 +7,18 @@
   const prev=$('.prev'), next=$('.next'), rail=$('.rail span');
   const tools=$('.gallery-tools');
   function update(){
-    const max=row.scrollWidth-row.clientWidth;
-    const scrollable=max>2;
-    tools.hidden=rail.parentElement.hidden=!scrollable;
+    const left=row.scrollLeft, width=row.clientWidth, total=row.scrollWidth;
+    const max=total-width, scrollable=max>2;
+    if(tools.hidden===scrollable)tools.hidden=rail.parentElement.hidden=!scrollable;
     row.classList.toggle('enhanced',scrollable);
-    row.tabIndex=scrollable?0:-1;
-    if(!scrollable)return;
-    prev.disabled=row.scrollLeft<2;
-    next.disabled=row.scrollLeft>max-2;
-    const ratio=row.clientWidth/row.scrollWidth;
-    rail.style.width=(ratio*100)+'%';
-    rail.style.transform='translateX('+100*row.scrollLeft/row.clientWidth+'%)';
+    const tabIndex=scrollable?0:-1;
+    if(row.tabIndex!==tabIndex)row.tabIndex=tabIndex;
+    if(!scrollable || !width)return;
+    const atStart=left<2, atEnd=left>max-2;
+    if(prev.disabled!==atStart)prev.disabled=atStart;
+    if(next.disabled!==atEnd)next.disabled=atEnd;
+    rail.style.width=(100*width/total)+'%';
+    rail.style.transform='translateX('+100*left/width+'%)';
   }
   const maxPos=()=>row.scrollWidth-row.clientWidth;
   const stops=()=>[...row.children].map(card=>Math.min(maxPos(),card.offsetLeft-row.children[0].offsetLeft));

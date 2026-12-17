@@ -47,3 +47,23 @@ test('switching topics clears the previous choice and gives topic-specific feedb
   answers.children[2].click();
   assert.match(review.textContent,/Correct.*slope is 3/);
 });
+
+test('100 topic switches reuse the same buttons with unique labels and current feedback',()=>{
+  const {topic,answers,review}=example();
+  const buttons=Array.from(answers.children);
+  for(let i=0;i<100;i++){
+    topic.value=i%2?'current':'slope';
+    topic.change();
+    assert.equal(new Set(answers.children.map(b=>b.textContent)).size,3);
+    buttons.forEach((button,j)=>{
+      assert.equal(button,answers.children[j]);
+      assert.equal(button['aria-pressed'],'false');
+      assert.equal(button.dataset.result,undefined);
+    });
+    const answer=buttons[i%2?0:2];
+    answer.click();
+    answer.click();
+    assert.match(review.textContent,i%2?/Correct.*2 A/:/Correct.*slope/);
+    assert.equal(answers.children.filter(b=>b['aria-pressed']==='true').length,1);
+  }
+});

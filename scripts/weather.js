@@ -70,7 +70,9 @@ const SkyWeather = (() => {
       region = zones.lookup(id);
       const wasLocal = state.local;
       select(region, false);
-      if (wasLocal) restore();
+      // An existing grant already watches revocation. refresh() will update the
+      // fix when automatic mode is active, without retaining another listener.
+      if (wasLocal && !permission) restore();
     }
 
     async function load(now) {
@@ -167,6 +169,7 @@ const SkyWeather = (() => {
           if (state.local) reset();
           return;
         }
+        if (permission && permission !== grant) permission.onchange = null;
         permission = grant;
         grant.onchange = () => { if (grant.state !== 'granted') reset(); };
       } catch { /* Some browsers support only a one-time location fix. */ }

@@ -53,6 +53,18 @@ class Website(unittest.TestCase):
                 target = sheet.parent / url.strip("'\x22")
                 self.assertTrue(target.is_file(), str(target))
 
+    def test_unique_control_values_and_scripts(self):
+        for path, page in self.pages.items():
+            for tag, key in [('button', 'data-mode'), ('article', 'data-project'), ('script', 'src')]:
+                values = [el[key].split('?')[0] for el in page.all(tag) if key in el]
+                self.assertEqual(len(values), len(set(values)), (path, key))
+            # Option values only need to be unique inside their own select.
+            for select in re.findall(r'<select\b.*?</select>', path.read_text(), re.S):
+                options = re.findall(r'<option\s+value="([^"]+)"', select)
+                self.assertEqual(len(options), len(set(options)), path)
+        icons = [el.get("id") for el in ElementTree.parse(ROOT / "assets/icons.svg").iter() if el.get("id")]
+        self.assertEqual(len(icons), len(set(icons)))
+
     def test_accessible_structure(self):
         self.assertGreaterEqual(len(self.pages), 3)
         for path, page in self.pages.items():

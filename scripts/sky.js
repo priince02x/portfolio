@@ -45,7 +45,8 @@
     const action = locating ? 'Locating…' : local ? 'Use time zone' : 'Use my location';
     setText($('#sky-state'), [light,report?.kind || status].filter(Boolean).join(' · '));
     setText($('#weather-area'), [geoError,area].filter(Boolean).join(' · '));
-    locationButton.hidden=!navigator.geolocation;
+    const hideLocation = !navigator.geolocation;
+    if(locationButton.hidden !== hideLocation)locationButton.hidden=hideLocation;
     if (locationButton.getAttribute('aria-label')!==action) {
       setText(locationButton.querySelector('span'),action);
       locationButton.setAttribute('aria-label',action);
@@ -81,6 +82,7 @@
     invalidate();
   }
   function menu(open){
+    if(choices.hidden === !open)return;
     choices.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
     if(open) {
@@ -126,13 +128,17 @@
   let lastSurface=-1,renderTime=0,lastPhase=-1;
   function resize(){
     W=frame.clientWidth; H=frame.clientHeight;
+    // A collapsed container has no valid drawing radius. Resume on resize.
+    if (!W || !H) { r=0; return; }
     const mobile=matchMedia('(max-width:760px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches;
     // Keep the hiker just below the planet without stretching the landscape.
     const overscan=H*16/9-W;
     if(overscan>0)frame.style.setProperty('--crop',100*clamp((.717*H*16/9-.545*W)/overscan)+'%');
     frame.style.setProperty('--copy-edge',Math.ceil($('.intro').getBoundingClientRect().right)+'px');
     scale=Math.min(devicePixelRatio||1,slow?1:1.65,Math.sqrt(2600000/(W*H)));
-    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+    const width=Math.round(W*scale), height=Math.round(H*scale);
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
     ctx.setTransform(scale,0,0,scale,0,0);
     cx=W*(mobile ? .5 : .711); cy=H*(mobile ? .489 : .425);
     r=Math.min(W*(mobile ? .263 : .163),H*(mobile ? .255 : .284));
@@ -157,13 +163,13 @@
   sizing.observe(frame);
   sizing.observe($('.intro'));
   hit.addEventListener('pointerdown',e=>{
-    if(Motion.paused || !e.isPrimary || e.button!==0)return;
+    if(!r || Motion.paused || !e.isPrimary || e.button!==0)return;
     drag={x:e.clientX,y:e.clientY,spin:turns,theta:orbit};
     hit.setPointerCapture(e.pointerId);
     hit.classList.add('dragging');
   });
   hit.addEventListener('pointermove',e=>{
-    if(!drag||Motion.paused||!e.isPrimary)return;
+    if(!r||!drag||Motion.paused||!e.isPrimary)return;
     const amount=(e.clientX-drag.x)/r;
     turns=drag.spin-amount*.22;
     orbit=drag.theta-amount*1.55;
@@ -201,18 +207,29 @@
     const s=1/(1-.18*sin(a)),x=1.56*r*cos(a)*s,y=.52*r*sin(a)*s;
     return [x*.947+y*.32,y*.947-x*.32,.19*r*s];
   }
-  function track(front){
-    ctx.beginPath();
+  // The two arcs are fixed in local coordinates. Only their lighting moves.
+  let trackRadius, paths;
+  function trace(path,front){
     for(let i=0;i<=124;i++){
       const [x,y]=orbitPoint((front?0:Math.PI)+i*Math.PI/124);
-      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      if(i===0)path.moveTo(x,y);else path.lineTo(x,y);
     }
+    return path;
+  }
+  function track(front){
+    if(window.Path2D && trackRadius!==r){
+      paths=[trace(new Path2D(),false),trace(new Path2D(),true)];
+      trackRadius=r;
+    }
+    if(!paths){ctx.beginPath();trace(ctx,front);}
     const g=ctx.createLinearGradient(-1.55*r,0,1.55*r,0);
     for(const t of [0,.28,.55,.84,1]) g.addColorStop(t,'rgba(161,203,255,'+(.115+.32*(.5+.5*cos(4*t+orbit)))+')');
-    ctx.strokeStyle=g;ctx.lineWidth=Math.max(.62,r*.003);ctx.stroke();
+    ctx.strokeStyle=g;ctx.lineWidth=Math.max(.62,r*.003);
+    if(paths)ctx.stroke(paths[Number(front)]);
+    else ctx.stroke();
   }
   function paint(time,p,dt){
-    if(!earth)return;
+    if(!earth || !(r>.2))return false;
     const delta=wrap(goal-phase+2)-2;
     phase=Motion.paused || Math.abs(delta)<.0004?goal:wrap(phase+delta*(1-Math.exp(-dt*5.4)));
     if(phase!==lastPhase)blend(phase);
@@ -281,7 +298,7 @@
   Promise.all([Planets.maps(),plates[Math.round(phase)%4].decode()]).then(([data])=>{
     textures=data;
     resize();
+    // Motion schedules the first draw only when the hero is visible.
     invalidate=Motion.add(hit,paint,slow?30:60);
-    paint(0,{x:0,y:0},0);
   }).catch(()=>{hit.hidden=true;});
 })();

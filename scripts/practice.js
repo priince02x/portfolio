@@ -24,24 +24,36 @@
   const question = document.querySelector('#question');
   const answers = document.querySelector('#answers');
   const review = document.querySelector('#review');
+  let current, selected;
+  function choose(button, index) {
+    if (button === selected) return;
+    selected?.setAttribute('aria-pressed', 'false');
+    selected = button;
+    const [, correct, feedback] = current.choices[index];
+    button.setAttribute('aria-pressed', 'true');
+    button.dataset.result = correct ? 'correct' : 'retry';
+    review.textContent = feedback;
+  }
   function showQuestion() {
-    const current = examples[topic.value];
+    current = examples[topic.value];
+    selected = null;
     question.textContent = current.question;
     review.textContent = 'Choose an answer to see what to revise.';
-    answers.replaceChildren();
-    for (const [label, correct, feedback] of current.choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
+    // Keep a stable set of controls. Each listener reads the current topic.
+    current.choices.forEach(([label], index) => {
+      let button = answers.children[index];
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => choose(button, index));
+        answers.append(button);
+      }
+      delete button.dataset.result;
       button.textContent = label;
       button.setAttribute('aria-label', label);
       button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        for (const other of answers.children) other.setAttribute('aria-pressed', String(other === button));
-        button.dataset.result = correct ? 'correct' : 'retry';
-        review.textContent = feedback;
-      });
-      answers.append(button);
-    }
+    });
+    while (answers.children.length > current.choices.length) answers.lastElementChild.remove();
   }
   topic.addEventListener('change', showQuestion);
   showQuestion();

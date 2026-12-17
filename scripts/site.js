@@ -9,6 +9,7 @@
   const home = Boolean($('.hero'));
 
   function setMenu(open) {
+    if (bar.classList.contains('expanded') === open) return;
     bar.classList.toggle('expanded', open);
     menu.setAttribute('aria-expanded', String(open));
   }
@@ -24,7 +25,7 @@
       event.preventDefault();
       setMenu(false);
       menu.focus();
-    } else if (event.target === links.at(-1) && !event.shiftKey) {
+    } else if (event.target === links[links.length - 1] && !event.shiftKey) {
       setMenu(false);
       menu.focus();
     }
@@ -43,14 +44,23 @@
   });
   matchMedia('(max-width:900px)').addEventListener('change', () => setMenu(false));
 
-  const anchors = home ? links.map(link => $(link.hash)) : [];
+  const anchors = home ? links.map(link => document.getElementById(link.hash.slice(1))) : [];
+  const contact = $('#contact');
   let current = -2;
   function updateHeader() {
     bar.classList.toggle('scrolled', scrollY > 28);
     if (!home) return;
     const line = Math.max(120, innerHeight * .32);
-    let next = anchors.findLastIndex(section => section.getBoundingClientRect().top <= line);
-    if ($('#contact').getBoundingClientRect().top <= line || innerHeight + scrollY >= document.documentElement.scrollHeight - 2) next = -1;
+    let next = -1;
+    if (innerHeight + scrollY < document.documentElement.scrollHeight - 2 &&
+        !(contact && contact.getBoundingClientRect().top <= line)) {
+      // Sections follow navigation order. Stop at the first one below the line.
+      for (let i = 0; i < anchors.length; i++) {
+        if (!anchors[i]) continue;
+        if (anchors[i].getBoundingClientRect().top > line) break;
+        next = i;
+      }
+    }
     if (next !== current) {
       links.forEach((link, i) => {
         if (i === next) link.setAttribute('aria-current', 'location');
@@ -60,8 +70,16 @@
     }
   }
   updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  window.addEventListener('resize', updateHeader);
+  let headerFrame;
+  function queueHeader() {
+    if (headerFrame) return;
+    headerFrame = requestAnimationFrame(() => {
+      headerFrame = 0;
+      updateHeader();
+    });
+  }
+  window.addEventListener('scroll', queueHeader, { passive: true });
+  window.addEventListener('resize', queueHeader);
   $('[data-year]').textContent = new Date().getFullYear();
   // Only section titles enter once. The rest of the page is readable immediately.
   if (!reduced.matches && 'IntersectionObserver' in window) {
@@ -79,7 +97,7 @@
     });
   }
 
-  window.addEventListener('pageshow',updateHeader);
+  window.addEventListener('pageshow',queueHeader);
 
   if (!home) return;
 
@@ -95,7 +113,7 @@
     zoom.textContent = on ? 'Zoom out' : 'Zoom in';
     zoom.setAttribute('aria-label', zoom.textContent);
     zoom.setAttribute('aria-pressed', String(on));
-    content.scrollTo(0, portion * content.scrollHeight);
+    content.scrollTo(0, portion ? portion * content.scrollHeight : 0);
   }
   zoom.addEventListener('click', () => setZoom(!zoomed(), dialog.classList.contains('reading-resume')));
   content.addEventListener('click', event => {

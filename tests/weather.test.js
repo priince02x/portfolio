@@ -151,3 +151,37 @@ test('an existing grant restores a rounded area, then refreshes on the next acti
   weather.refresh(tomorrow,true);
   assert.equal(fixes,2);
 });
+
+test('manual-mode time zone changes reuse the location grant and release it on reset',async t=>{
+  let zone='Zone0', fixes=0;
+  t.mock.method(Intl,'DateTimeFormat',()=>({resolvedOptions:()=>({timeZone:zone})}));
+  const grants=[];
+  const weather=tracker(example,()=>{},{
+    navigator:{
+      onLine:false,
+      permissions:{query:async()=>{
+        const permission={state:'granted'};
+        grants.push(permission);
+        return permission;
+      }},
+      geolocation:{getCurrentPosition(ok){
+        fixes++;
+        ok({coords:{latitude:22.5,longitude:88.4}});
+      }}
+    },
+    localStorage:{getItem:()=>'yes',setItem(){},removeItem(){}}, setTimeout,clearTimeout
+  });
+  await wait();
+  for(let i=1;i<=5;i++){
+    zone='Zone'+i;
+    weather.refresh(Date.now(),false,true);
+    await wait();
+  }
+  assert.equal(fixes,1);
+  assert.equal(grants.filter(g=>g.onchange).length,1);
+  weather.refresh(Date.now(),true);
+  assert.equal(fixes,2);
+  assert.equal(weather.state.local,true);
+  weather.reset();
+  assert.equal(grants.filter(g=>g.onchange).length,0);
+});

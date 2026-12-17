@@ -232,7 +232,7 @@
           drawDot(ctx,{x:dot.x,y:dot.y},cursor,elapsed,smooth(entry/.58));
         }
       }
-      el.classList.add('sculpted');
+      if (!el.classList.contains('sculpted')) el.classList.add('sculpted');
       // Stay still after the entrance, unless a letter is moving or the orbit is active.
       return entry<1 || cursor.active!==goal || Boolean(goal && (
         Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y)>.001 ||
@@ -251,8 +251,8 @@
     for(const event of ['pointerleave','pointercancel'])el.addEventListener(event,leave);
     el.addEventListener('pointerup',event=>{if(event.pointerType!=='mouse')leave();});
     document.addEventListener('motionchange',leave);
+    // The first observation already provides the initial layout.
     new ResizeObserver(fit).observe(el);
-    fit();
   }
   const title=document.querySelector('#name');
   if(title)document.fonts.load('700 64px Manrope').then(fonts=>{
