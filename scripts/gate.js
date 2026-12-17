@@ -6,7 +6,9 @@
   const root=document.documentElement;
   const main=document.querySelector('main');
   const key='portfolio-gate-v4';
-  const closeTime=360, revealTime=865;
+  // Separate budgets for the two documents. The lock and glint follow the
+  // reveal phase so their timing stays in sync with the opening leaves.
+  const closeTime=230, revealTime=520;
   const clamp=x=>Math.min(1,Math.max(0,x));
   const ease=x=>clamp(x)**2*(3-2*clamp(x));
   let active=null, frame=0, expiry=0, previous=null;
@@ -56,8 +58,9 @@
     const {lock,stage,leaves,flash,info}=active;
     const back=info.back;
     const time=(back ? closeTime+revealTime-ms : ms)/1000;
-    const progress=ease((ms-closeTime+64)/336);
-    const open=entering ? ease((ms-closeTime-218)/(revealTime-218)) : 1-ease(ms/closeTime);
+    const phase=(ms-closeTime)/revealTime;
+    const progress=ease((phase+.08)/.42);
+    const open=entering ? ease((phase-.16)/.84) : 1-ease(ms/closeTime);
     const trigger=ease(ms/closeTime);
     const energy=(.26+.74*trigger)*(1-.58*open);
     const rotation=.09*trigger+progress*.91;
@@ -69,11 +72,11 @@
       const sign=i===0 ? 1 : -1;
       leaves[i].style.transform='translate3d('+(-sign*push)+'vw,0,'+depth*22+'vw) rotateY('+sign*angle+'deg)';
     }
-    const glow=Math.exp(-(((ms-closeTime-266)/83)**2));
+    const glow=Math.exp(-(((phase-.22)/.105)**2));
     stage.style.setProperty('--dim',(.82*(1-open)).toFixed(3));
-    flash.style.opacity=String(.7*glow);
-    stage.style.opacity=String(entering ? 1-ease((open-.78)/.22) : ease(ms/97));
-    const zoom=entering ? 1+(back ? .047 : -.074)*(1-open) : 1+(back ? -.04 : .086)*trigger;
+    flash.style.opacity=String(.4*glow);
+    stage.style.opacity=String(entering ? 1-ease((open-.7)/.3) : ease(trigger/.44));
+    const zoom=entering ? 1+(back ? .02 : -.03)*(1-open) : 1+(back ? -.02 : .03)*trigger;
     main.style.transform='scale('+zoom+')';
   }
   function navigate(link,info){

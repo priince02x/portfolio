@@ -41,7 +41,11 @@ test('hover follows the pointer across an icon and resets completely on exit', (
   draw();
   assert.ok(attrs.has('data-hover'));
   assert.equal(props.get('--x'),'80.0%');
-  assert.equal(props.get('--move-x'),'2.10px');
+  assert.equal(props.get('--move-x'),'0.90px');
+  send('pointermove',{clientX:200,clientY:-10});
+  draw();
+  assert.equal(props.get('--move-x'),'1.50px');
+  assert.equal(props.get('--move-y'),'-1.00px');
   send('pointerout',{relatedTarget:{}});
   assert.equal(attrs.size,0);
   assert.equal(props.size,0);

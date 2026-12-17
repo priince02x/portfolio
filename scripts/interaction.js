@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const controls='a[href],button:enabled,summary,#viewer-content img';
-  const surfaces='.pill,.art,.next-project a,.credential,.circle,.local-time,h3,.story h2,summary,.network';
+  const surfaces='.pill,.art,.next-project a,.credential,.circle,.local-time,.network';
   const root=document.documentElement;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let hovered, pressed, surface, frame=0, x=0, y=0;
@@ -36,10 +36,10 @@
     css.setProperty('--x',(100*px).toFixed(1)+'%');
     css.setProperty('--y',(100*py).toFixed(1)+'%');
     if(surface.matches('.pill')){
-      css.setProperty('--move-x',((px-.5)*7).toFixed(2)+'px');
-      css.setProperty('--move-y',((py-.5)*6).toFixed(2)+'px');
+      css.setProperty('--move-x',((px-.5)*3).toFixed(2)+'px');
+      css.setProperty('--move-y',((py-.5)*2).toFixed(2)+'px');
     } else if(surface.matches('.credential,.next-project a,.network')){
-      css.setProperty('--tilt',((px-.5)*15).toFixed(1)+'deg');
+      css.setProperty('--tilt',((px-.5)*5).toFixed(1)+'deg');
     }
   }
   function track(event){

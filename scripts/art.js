@@ -117,7 +117,7 @@
       const repaint=Motion.add(parent,(time,p)=>{
         c.clearRect(0,0,1254,625);
         draw(c,time,p);
-        studio.style.transform='translateX(-50%) perspective(920px) rotateX('+(-p.y*3)+'deg) rotateY('+(p.x*3.4)+'deg) scale('+(1+.056*Math.hypot(p.x,p.y))+')';
+        studio.style.transform='translateX(-50%) perspective(920px) rotateX('+(-p.y*1.5)+'deg) rotateY('+(p.x*1.7)+'deg) scale('+(1+.024*Math.hypot(p.x,p.y))+')';
       },rate);
       new ResizeObserver(()=>{fit();repaint();}).observe(parent);
     };
@@ -132,12 +132,12 @@
   if(!row)return;
   const photo=$('img',portrait);
   Motion.add($('.portrait-wrap'),(t,p)=>{
-    const pitch=-p.y*8+1.85*sin(t*.77),yaw=p.x*10+2.65*cos(t*.69);
-    portrait.style.transform='translateY('+6*sin(t*.94)+'px) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
-    portrait.style.setProperty('--sweep',(50-49*cos(t*.61)+p.x*26)+'%');
-    portrait.style.setProperty('--rim',(t*31+p.x*51)+'deg');
-    portrait.style.setProperty('--journey',(50-49*cos(t*1.25+p.x))+'%');
-    photo.style.transform='scale(1.074) translate('+(-1.86*p.x+sin(t*.62))+'%,'+(-1.58*p.y+.65*cos(t*.84))+'%)';
+    const pitch=-p.y*3+.65*sin(t*.55),yaw=p.x*4+.95*cos(t*.48);
+    portrait.style.transform='translateY('+2*sin(t*.62)+'px) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+    portrait.style.setProperty('--sweep',(50-49*cos(t*.35)+p.x*12)+'%');
+    portrait.style.setProperty('--rim',(t*15+p.x*23)+'deg');
+    portrait.style.setProperty('--journey',(50-49*cos(t*.65+p.x*.5))+'%');
+    photo.style.transform='scale(1.036) translate('+(-.9*p.x+.35*sin(t*.46))+'%,'+(-.75*p.y+.25*cos(t*.52))+'%)';
   },rate);
 
   const prev=$('.prev'), next=$('.next'), rail=$('.rail span');
@@ -148,7 +148,10 @@
     tools.hidden=rail.parentElement.hidden=!scrollable;
     row.classList.toggle('enhanced',scrollable);
     row.tabIndex=scrollable?0:-1;
-    if(!scrollable)return;
+    if(!scrollable){
+      for(const card of row.children)delete card.dataset.partial;
+      return;
+    }
     prev.disabled=row.scrollLeft<2;
     next.disabled=row.scrollLeft>max-2;
     const ratio=row.clientWidth/row.scrollWidth;
@@ -216,18 +219,25 @@
   },true);
   update();
 
-  const film=$('#orbit');
+  const film=$('#orbit'), baseRate=.6;
+  film.defaultPlaybackRate=baseRate;
   let visible=false;
   function syncFilm(){
-    if(!visible||Motion.paused||document.hidden||$('dialog[open]')||navigator.connection?.saveData){film.pause();return;}
+    if(!visible||Motion.suspended||navigator.connection?.saveData){film.pause();return;}
     if(!film.src)film.src=film.dataset.src;
+    film.playbackRate=baseRate;
     film.play().catch(()=>{});
   }
+  if(!('IntersectionObserver' in window))return;
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncFilm();}).observe(film);
   document.addEventListener('motionchange',syncFilm);
   Motion.add($('.orbit'),(t,p)=>{
-    const speed=1+p.x*.68;
-    if(Math.abs(film.playbackRate-speed)>.04)film.playbackRate=speed;
-    film.style.transform='translateY('+6*sin(t)+'px) rotateX('+(-p.y*11)+'deg) rotateY('+(p.x*14)+'deg)';
+    if(Motion.paused || navigator.connection?.saveData){
+      film.style.removeProperty('transform');
+      return false;
+    }
+    const speed=baseRate+p.x*.2;
+    if(Math.abs(film.playbackRate-speed)>.02)film.playbackRate=speed;
+    film.style.transform='translateY('+2*sin(t*.7)+'px) rotateX('+(-p.y*4)+'deg) rotateY('+(p.x*6)+'deg)';
   },rate);
 })();

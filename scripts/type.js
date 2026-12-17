@@ -97,7 +97,7 @@
     const band = sweep-x;
     if (Math.abs(band)<1.26 || focus>.01) {
       const shift=Math.abs(band)<1.26 ? band : aim*.37;
-      c.globalAlpha=Math.abs(band)<1.26 ? .98 : focus*.86;
+      c.globalAlpha=Math.abs(band)<1.26 ? (hero ? .98 : .48) : focus*.86;
       c.fillStyle=gradient(c.createLinearGradient(shift-.54,-.2,shift+.54,.2),[
         [0,'#fff0'],[.30,'rgba('+tint+',.22)'],[.53,'white'],[.69,'#ffffffba'],[1,'#fff0']
       ]);
@@ -169,7 +169,8 @@
     const cursor={x:0,y:0,active:0};
     const alphabet=hero ? ManropeLetters : SpaceGroteskLetters;
     const violet=Boolean(el.closest('[data-project="cogni"]'));
-    const pad=.29, duration=hero ? 1.42 : .88;
+    const pad=.29, duration=hero ? 1.42 : .65;
+    const strength=hero ? 1 : .6;
     let over=false, glyphs=[], dot, scale, elapsed=0;
 
     function fit() {
@@ -232,10 +233,10 @@
       const sweep=(entry-.13)*(w+3)/.85-1.5;
       ctx.clearRect(-pad,-pad,canvas.width/scale+.01,canvas.height/scale+.01);
       for (const letter of glyphs) {
-        const delay=letter.order*.32/glyphs.length;
-        const wait=1-smooth((entry-delay)/.58);
+        const delay=letter.order*(hero ? .32 : .22)/glyphs.length;
+        const wait=strength*(1-smooth((entry-delay)/.58));
         const dx=cursor.x-letter.x,dy=cursor.y-letter.y;
-        const focus=cursor.active*exp(-3.5*(dx*dx+dy*dy));
+        const focus=strength*cursor.active*exp(-3.5*(dx*dx+dy*dy));
         drawLetter(ctx,letter,wait,focus,dx,sweep,violet?[196,152,255]:tint);
         if(dot && dot.order===letter.order) {
           drawDot(ctx,{x:dot.x,y:dot.y-.066*focus},cursor,elapsed,smooth(entry/.58));
@@ -294,20 +295,6 @@
       once.unobserve(target);
     }
   },{threshold:.08});
-  const elements=document.querySelectorAll('h3,.story h2,.meta,.label,.facts dt,.grades dt,.profile,summary,.next-project span,[data-rank]');
+  const elements=document.querySelectorAll('h3,.story h2,.meta,.label,.facts dt,.grades dt,.profile,summary,.next-project span');
   for(const el of elements)once.observe(el);
-  // Announce one stable number, even while its individual digits move.
-  for(const rank of document.querySelectorAll('[data-rank]')){
-    const value=rank.textContent;
-    const accessible=document.createElement('span');
-    accessible.className='sr-only';
-    accessible.textContent=value;
-    rank.replaceChildren(accessible,...[...value].map((n,i)=>{
-      const digit=document.createElement('span');
-      digit.setAttribute('aria-hidden','true');
-      digit.textContent=n;
-      digit.style.setProperty('--delay',(i*85)+'ms');
-      return digit;
-    }));
-  }
 })();
