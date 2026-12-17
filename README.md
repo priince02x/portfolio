@@ -22,7 +22,7 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 ## Maintain
 
-Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the selectable text in the resume-document template in sync. Both use the public portfolio URL [portfolio-priince02x.vercel.app](https://portfolio-priince02x.vercel.app/). When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the selectable text in the resume-document template in sync. Both use the public portfolio URL [priince02x.vercel.app](https://priince02x.vercel.app/). When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
 
 ## Interaction and accessibility
 
