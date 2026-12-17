@@ -373,7 +373,7 @@ dialog.reading-resume[open] {
   .gallery-head {margin-bottom:1.6rem}
 }
 @media (max-width:580px) {
-  .about {display:grid; gap:2rem}
+  .about {display:grid; grid-template-columns:minmax(0,1fr); gap:2rem}
   .bio h2 {max-width:100%}
   .portrait-wrap {margin:0;width:100%;float:none}
   .portrait {aspect-ratio:1.05}
