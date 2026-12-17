@@ -187,7 +187,12 @@ class Website(unittest.TestCase):
             self.assertIn('alt="PKP"', source)
             self.assertIn('assets/favicon.svg', source)
             canonical = next(el for el in page.all("link") if el.get("rel") == "canonical")
-            self.assertTrue(canonical["href"].startswith("https://priince02x.github.io/portfolio/"))
+            site = "https://portfolio-priince02x.vercel.app/"
+            expected = site if path.name == "index.html" else site + path.relative_to(ROOT).as_posix()
+            self.assertEqual(canonical["href"], expected)
+            meta = {el.get("property"): el.get("content") for el in page.all("meta")}
+            self.assertEqual(meta["og:url"], expected)
+            self.assertTrue(meta["og:image"].startswith(site + "assets/images/"))
             handles = {anchor["href"] for anchor in page.all("a")}
             self.assertIn("https://github.com/priince02x", handles)
             self.assertIn("https://www.linkedin.com/in/priince02x/", handles)
@@ -205,6 +210,9 @@ class Website(unittest.TestCase):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         template = re.search(r'<template id="resume-document">(.*?)</template>', home, re.S)[1]
         self.assertNotIn("<img", template)
+        self.assertIn('href="https://portfolio-priince02x.vercel.app/"', template)
+        schema = re.search(r'<script type="application/ld\+json">(.+?)</script>', home, re.S)
+        self.assertEqual(json.loads(schema[1])["url"], "https://portfolio-priince02x.vercel.app/")
         for label in ["Technical skills", "Achievements", "ACI Computer Institute", "Cogni Learn"]:
             self.assertIn(label, template)
         code = (ROOT / "scripts/site.js").read_text(encoding="utf-8")
