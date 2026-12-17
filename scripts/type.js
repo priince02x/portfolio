@@ -296,14 +296,18 @@
   },{threshold:.08});
   const elements=document.querySelectorAll('h3,.story h2,.meta,.label,.facts dt,.grades dt,.profile,summary,.next-project span,[data-rank]');
   for(const el of elements)once.observe(el);
-  // Reveal the actual digits in sequence so the rank never shows a different number.
-  const rank=document.querySelector('[data-rank]');
-  if(!rank)return;
-  const value=rank.textContent;
-  rank.closest('h3').setAttribute('aria-label',rank.closest('h3').textContent);
-  rank.replaceChildren(...[...value].map((n,i)=>{
-    const digit=document.createElement('span');
-    digit.textContent=n;digit.style.setProperty('--delay',(i*100)+'ms');
-    return digit;
-  }));
+  // Announce one stable number, even while its individual digits move.
+  for(const rank of document.querySelectorAll('[data-rank]')){
+    const value=rank.textContent;
+    const accessible=document.createElement('span');
+    accessible.className='sr-only';
+    accessible.textContent=value;
+    rank.replaceChildren(accessible,...[...value].map((n,i)=>{
+      const digit=document.createElement('span');
+      digit.setAttribute('aria-hidden','true');
+      digit.textContent=n;
+      digit.style.setProperty('--delay',(i*85)+'ms');
+      return digit;
+    }));
+  }
 })();

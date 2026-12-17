@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const controls='a[href],button:enabled,summary,#viewer-content img';
-  const surfaces='.pill,.art,.next-project a,.credential,.circle,.local-time,h3,.story h2,summary';
+  const surfaces='.pill,.art,.next-project a,.credential,.circle,.local-time,h3,.story h2,summary,.network';
   const root=document.documentElement;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let hovered, pressed, surface, frame=0, x=0, y=0;
@@ -38,7 +38,7 @@
     if(surface.matches('.pill')){
       css.setProperty('--move-x',((px-.5)*7).toFixed(2)+'px');
       css.setProperty('--move-y',((py-.5)*6).toFixed(2)+'px');
-    } else if(surface.matches('.credential,.next-project a')){
+    } else if(surface.matches('.credential,.next-project a,.network')){
       css.setProperty('--tilt',((px-.5)*15).toFixed(1)+'deg');
     }
   }

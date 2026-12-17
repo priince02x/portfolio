@@ -31,3 +31,13 @@ dd {font-size:1.13rem}
 @media(max-width:800px){
   .case-intro h1 {font-size:clamp(2.65rem,11.7vw,5rem)}
 }
+
+.case-screen {margin:0 auto clamp(3.5rem,6.5vw,7rem);max-width:60rem}
+.case-screen a {display:block;border-radius:1.1rem;background-color:#0c1323;border:1px solid var(--line);padding:clamp(.48rem,1.3vw,1.2rem);cursor:zoom-in}
+.case-screen img {border-radius:.55rem;width:100%}
+.case-screen figcaption {color:var(--text);margin:1.05rem auto 0;text-align:center;font-size:.96rem;max-width:54ch;text-wrap:balance}
+.case-screen a:is([data-hover],:focus-visible,:active) {border-color:var(--accent);box-shadow:0 14px 45px -25px var(--accent)}
+@media (max-width:480px) {
+  .case-page[data-project="aci"] .case-intro .actions {display:grid;grid-template-columns:auto 1fr}
+  .case-page[data-project="aci"] .case-intro .actions [data-back] {grid-column:1/-1}
+}

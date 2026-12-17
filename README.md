@@ -22,7 +22,7 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 ## Maintain
 
-Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the Resume dialog in sync. Replace the next-project artwork only when a project is ready to share.
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the published PDF and its preview in sync. When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
 
 ## Interaction and accessibility
 
@@ -48,7 +48,7 @@ ACI sends a blue wave into the central lock. Cogni Learn uses violet threads and
 
 Buttons react to pointer position, keyboard focus and touch presses. Only the primary groups of pill buttons follow the pointer. See `scripts/interaction.js` and `styles/interaction.css` for feedback and reset behaviour.
 
-The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume and certificates have a native dialog with image zoom, Escape to close and direct links to the original document or credential.
+The projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume, certificates and event result use a native dialog with image zoom and Escape to close. Local certificate files are available without signing in. The verification link opens the issuer page. Copy Email uses the Clipboard API on HTTPS and selects the address if the browser rejects the request.
 
 ## Code walkthrough
 
@@ -56,7 +56,7 @@ The projects row supports swipe, drag, previous and next controls, arrow keys, H
 2. Use `styles/base.css` for shared typography, spacing and navigation. The dark gradient in `styles/home.css` extends to the measured end of the text. Keep it in place when updating imagery.
 3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation and document previews are in `scripts/site.js`.
 4. Inspect `scripts/clock.js` for wall time and solar position. The public-domain IANA city table is in `scripts/zones.js`. Weather requests and drawing are in `scripts/weather.js` and `scripts/atmosphere.js`. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
-5. Open `scripts/art.js` for the laptop wave, glass book, portrait, kinetic posters and scroll controls.
+5. Open `scripts/art.js` for the laptop wave, glass book, portrait, animated Orbit poster and scroll controls.
 6. See `scripts/lock.js` for the plates and rotating rings, `scripts/gate.js` for navigation and `styles/gate.css` for the hinges.
 7. `scripts/type.js` projects the letter outlines from `scripts/glyphs.js`. The generated file is checked in. After editing a 3D heading, run `python3 tools/letterforms.py` with fontTools, Brotli and GDAL installed. It reads the headings from all three HTML files.
 8. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.

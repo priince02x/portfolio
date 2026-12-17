@@ -80,8 +80,8 @@ class Website(unittest.TestCase):
         self.assertEqual([b["data-mode"] for b in modes if b["aria-pressed"] == "true"], ["auto"])
         cards = [a["class"] for a in page.all("article") if a.get("class", "").startswith("project")]
         self.assertEqual(cards[:2], ["project", "project"])
-        self.assertEqual(sum("teaser" in a for a in cards), 3)
-        self.assertEqual([a["data-art"] for _, a in page.tags if "data-art" in a], ["aci", "cogni"])
+        self.assertEqual(sum("teaser" in a for a in cards), 1)
+        self.assertEqual([a["data-art"] for _, a in page.tags if "data-art" in a], ["cogni", "aci"])
         self.assertEqual(len(list((ROOT / "assets/sky").glob("phase-*.webp"))), 4)
         for name in ["earth", "sea", "night", "clouds", "moon"]:
             header = (ROOT / "assets/textures" / f"{name}.webp").read_bytes()[:12]
@@ -146,6 +146,38 @@ class Website(unittest.TestCase):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         for label in ("Resume", "View Resume", "Download Resume"):
             self.assertIn(">"+label+"</a>", home)
+
+    def test_case_studies(self):
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        cards = re.findall(r'<article class="project" data-project="(.*?)">(.*?)</article>', home, re.S)
+        self.assertEqual([name for name, _ in cards], ["cogni", "aci"])
+        for name, card in cards:
+            self.assertIn("Read Case Study", card)
+            path = ROOT / re.search(r'href="(projects/.+?html)"', card)[1]
+            article = path.read_text(encoding="utf-8")
+            self.assertIn('class="case-screen', article)
+            self.assertIn('href="' + re.search(r'class="quiet" href="(.*?)"', card)[1] + '"', article)
+            stack = re.search(r'<ul class="tags".*?</ul>', card, re.S)[0]
+            self.assertIn(stack, article)
+            self.assertEqual("github.com/" in card, name == "aci")
+        self.assertGreaterEqual(home.count('class="inline-proof"'), 6)
+
+    def test_contact_and_evidence(self):
+        home = self.pages[ROOT / "index.html"]
+        profiles = {urlsplit(a["href"]).hostname for a in home.all("a")
+                    if "network" in a.get("class", "").split()}
+        self.assertEqual(profiles, {"github.com", "www.linkedin.com", "www.instagram.com",
+                                    "discord.com", "t.me", "x.com"})
+        self.assertTrue(any(btn.get("aria-label") == "Copy email address" for btn in home.all("button")))
+        certificates = [a for a in home.all("a") if "certificate-link" in a.get("class", "")]
+        for a in certificates:
+            self.assertTrue(a["href"].startswith("assets/certificates/"))
+            self.assertEqual(urlsplit(a["data-issuer"]).scheme, "https")
+        self.assertEqual(sum(el.get("class") == "takeaway" for el in home.all("p")), len(certificates))
+        self.assertEqual(len([a for a in home.all("a") if "data-result" in a]), 1)
+        resumes = {a["href"] for a in home.all("a") if "download" in a or "data-resume" in a}
+        self.assertEqual(len(resumes), 1)
+        self.assertEqual(urlsplit(resumes.pop()).path, "assets/Prince-Kumar-Patel.pdf")
 
     def test_content_and_downloads(self):
         main = ROOT / "index.html"

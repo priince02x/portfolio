@@ -141,10 +141,14 @@
   },rate);
 
   const prev=$('.prev'), next=$('.next'), rail=$('.rail span');
-  $('.gallery-tools').hidden=false;
-  row.classList.add('enhanced');
+  const tools=$('.gallery-tools');
   function update(){
     const max=row.scrollWidth-row.clientWidth;
+    const scrollable=max>2;
+    tools.hidden=rail.parentElement.hidden=!scrollable;
+    row.classList.toggle('enhanced',scrollable);
+    row.tabIndex=scrollable?0:-1;
+    if(!scrollable)return;
     prev.disabled=row.scrollLeft<2;
     next.disabled=row.scrollLeft>max-2;
     const ratio=row.clientWidth/row.scrollWidth;
@@ -170,6 +174,7 @@
   row.addEventListener('scroll',update,{passive:true});
   new ResizeObserver(update).observe(row);
   row.addEventListener('keydown',e=>{
+    if(maxPos()<=2)return;
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
     e.preventDefault();
     if(e.key==='Home'||e.key==='End')go(e.key==='Home'?0:maxPos());
@@ -179,7 +184,7 @@
   row.addEventListener('dragstart',e=>e.preventDefault());
   row.addEventListener('pointerdown',e=>{
     cancelClick=false;
-    if(e.pointerType!=='mouse'||e.button!==0)return;
+    if(maxPos()<=2||e.pointerType!=='mouse'||e.button!==0)return;
     drag={id:e.pointerId,x:e.clientX,left:row.scrollLeft};
   });
   row.addEventListener('pointermove',e=>{
@@ -225,77 +230,4 @@
     if(Math.abs(film.playbackRate-speed)>.04)film.playbackRate=speed;
     film.style.transform='translateY('+6*sin(t)+'px) rotateX('+(-p.y*11)+'deg) rotateY('+(p.x*14)+'deg)';
   },rate);
-})();
-
-// Project a stack of beveled glass plates and a succession of illuminated portals.
-(() => {
-  const {sin,cos,PI}=Math;
-  function path(c,points,fill,stroke,width=1){
-    c.beginPath();
-    for(const [x,y] of points)c.lineTo(x,y);
-    c.closePath();
-    if(fill){c.fillStyle=fill;c.fill();}
-    c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
-  }
-  function glass(c,t,p){
-    const count=9;
-    const tilt=.335-p.y*.115;
-    const lift=12*sin(t*1.05);
-    c.save();
-    c.translate(355,340+lift);
-    const shadow=c.createRadialGradient(0,0,0,0,0,266);
-    shadow.addColorStop(0,'#2158f496');shadow.addColorStop(1,'#4070ff00');
-    c.save();c.translate(0,226);c.scale(1,.26);c.fillStyle=shadow;c.fillRect(-270,-270,540,540);c.restore();
-    for(let i=0;i<count;i++){
-      const h=i-4,a=.28+t*.17+.125*h*sin(t*.72)+p.x*.55;
-      const distance=45+7*sin(t*.85+p.x);
-      const corners=[[-179,-127],[179,-127],[179,127],[-179,127]].map(([x,z])=>{
-        const X=x*cos(a)+z*sin(a),Z=z*cos(a)-x*sin(a);
-        const depth=1140/(1140-Z);
-        return [X*depth,(Z*tilt-h*distance)*depth,Z];
-      });
-      for(let k=0;k<4;k++){
-        const u=corners[k], v=corners[(k+1)%4];
-        if(v[0]>u[0])continue;
-        const g=c.createLinearGradient(u[0],0,v[0],0);
-        g.addColorStop(0,'#071460');g.addColorStop(.26,'#0c48f5');g.addColorStop(.57,'#67d6ff');g.addColorStop(.62,'#1a59ff');g.addColorStop(1,'#001373');
-        path(c,[u,v,[v[0],v[1]+18],[u[0],u[1]+18]],g,'#2268ff',1.5);
-      }
-      const shine=.44+.25*sin(t*.9+i*.45);
-      const surface=c.createLinearGradient(-195,-80,210,100);
-      surface.addColorStop(0,'#1942ecdf');surface.addColorStop(shine-.13,'#325cffbd');
-      surface.addColorStop(shine,'#c4f6ffed');surface.addColorStop(shine+.13,'#2b54facc');surface.addColorStop(1,'#021788ce');
-      path(c,corners,surface,'#89e4ff',2.1);
-    }
-    c.restore();
-  }
-  function portal(c,time,p){
-    const x=546+65*p.x,y=363+38*p.y;
-    for(let i=0;i<7;i++){
-      const phase=(time*.38+i/7)%1;
-      const q=.07*(16**phase);
-      c.save();c.translate(x,y);c.scale(q,q);
-      c.globalAlpha=.88*sin(phase*PI)**2;
-      c.shadowColor='#056aff';c.shadowBlur=19;
-      path(c,[[-504,-319],[140,-420],[146,181],[-506,228]],null,'#378bff',6);
-      path(c,[[-504,-319],[140,-420],[146,181],[-506,228]],null,'#d1eeff',1.85);
-      c.restore();
-    }
-    const light=c.createRadialGradient(x,y,0,x,y,170+33*sin(time*1.4));
-    light.addColorStop(0,'#2f85ffd2');light.addColorStop(1,'#1c4bff00');
-    c.fillStyle=light;c.fillRect(0,0,700,700);
-  }
-  for(const canvas of document.querySelectorAll('[data-sculpture]')){
-    const c=canvas.getContext('2d');
-    if(!c)continue;
-    canvas.width=canvas.height=700;
-    const stage=canvas.parentNode;
-    const draw=canvas.dataset.sculpture==='glass'?glass:portal;
-    Motion.add(stage.parentNode,(t,p)=>{
-      stage.classList.add('ready');
-      c.clearRect(0,0,700,700);
-      draw(c,t,p);
-      if(draw===portal)stage.style.transform='scale(1.09) translate('+(-2*p.x)+'%,'+(-2*p.y)+'%)';
-    },30);
-  }
 })();

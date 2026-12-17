@@ -6,6 +6,7 @@
   .waiting:not(:focus-within) {opacity:0; transform:translateY(32px)}
   .intro>.availability, .intro>.actions {animation:rise .77s cubic-bezier(.16,1,.3,1) backwards}
   .intro .actions {animation-delay:.23s}
+  .stack-strip {animation:word-rise .48s .14s ease-out backwards}
   .hero-foot {animation:rise .9s .32s backwards}
   .mouse::after {animation:wheel 2s ease infinite}
   .skill-list details[open] .skill-body {animation:unfold .52s cubic-bezier(.23,1,.32,1)}
@@ -39,7 +40,7 @@
     animation:lift .6s cubic-bezier(.18,.81,.19,1) backwards
   }
   :is(.meta,.label,.facts dt,.grades dt).in-view {animation:word-rise .44s .06s ease-out backwards}
-  [data-rank].in-view span {display:inline-block;animation:lift .55s var(--delay) ease-out backwards;color:#b6d5ff}
+  [data-rank].in-view span[aria-hidden] {display:inline-block;animation:lift .55s var(--delay) ease-out backwards;color:#b6d5ff}
   .skill-list details:nth-child(2) summary {animation-delay:.08s}
   .skill-list details:nth-child(3) summary {animation-delay:.16s}
 }

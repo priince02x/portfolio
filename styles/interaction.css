@@ -142,3 +142,31 @@ summary::after {transition:transform .28s, scale .25s, color .22s}
   }
   .skip:not(:focus) {visibility:hidden}
 }
+
+/* Profile labels stay readable without a pointer. */
+.network:is([data-hover],:focus-visible,[data-pressed],:active) {
+  color:#fff;background-color:var(--tint);border-color:var(--brand);
+  box-shadow:0 8px 25px -13px var(--brand)
+}
+.network:is([data-hover],:focus-visible,[data-pressed],:active) .icon {color:var(--brand)}
+@media (hover:hover) and (pointer:fine) and (min-width:581px) {
+  .network:is([data-hover],:focus-visible,:active) .network-text span:first-child {opacity:0}
+  .network:is([data-hover],:focus-visible,:active) .network-text span+span {opacity:1}
+}
+@media (hover:none), (pointer:coarse), (max-width:580px) {
+  .network-text span {grid-area:auto}
+  .network .network-text span:first-child {opacity:1}
+  .network-text span+span {opacity:1;color:#b8cce6}
+}
+.contact .pill.copy.copied {background-color:#084131;color:#b1ffdf;border-color:#6bffbe}
+@media (prefers-reduced-motion:no-preference) {
+  .network:is([data-hover],:focus-visible,[data-pressed],:active) {transform:perspective(680px) translateY(-2px) rotateY(var(--tilt,0deg))}
+  .network:is([data-hover],:focus-visible,[data-pressed],:active) .icon {transform:scale(1.11)}
+  .network-text span,.project-links .under span {transition:transform .25s,opacity .21s}
+  .project-links .under:is([data-hover],:focus-visible,[data-pressed],:active) span {transform:translateX(.18em)}
+  @media (hover:hover) and (pointer:fine) and (min-width:581px) {
+    .network-text span+span {transform:translateY(.48rem)}
+    .network:is([data-hover],:focus-visible,:active) .network-text span:first-child {transform:translateY(-.48rem)}
+    .network:is([data-hover],:focus-visible,:active) .network-text span+span {transform:translateY(0)}
+  }
+}

@@ -99,31 +99,36 @@
   content.addEventListener('click', event => {
     if (event.target.tagName === 'IMG') setZoom(!zoomed());
   });
-  function preview({ title, source, url, resume = false }) {
+  function preview({ title, source, url, resume = false, result = false }) {
     const image = new Image();
     image.src = source;
-    image.alt = resume ? 'Prince Kumar Patel’s one-page Resume. Open the PDF for selectable text.' : title + ' certificate for Prince Kumar Patel';
+    image.alt = result ? 'Unstop result for Prince Kumar Patel, Treasure Hunt round, Rank 3, not shortlisted.' : resume ? 'Prince Kumar Patel’s one-page Resume. Open the PDF for selectable text.' : title + ' certificate for Prince Kumar Patel';
     $('#viewer-heading').textContent = title;
     content.classList.toggle('resume', resume);
     content.replaceChildren(image);
     setZoom(false);
     $('.viewer-contact').hidden = !resume;
+    $('.result-note').hidden = !result;
+    content.classList.toggle('result', result);
     external.href = url;
-    external.textContent = resume ? 'Open PDF' : 'Verify Credential';
+    external.textContent = resume ? 'Open PDF' : result ? 'View Event on Unstop' : 'Verify Credential';
     $('.viewer-actions [download]').hidden = !resume;
     dialog.showModal();
     content.scrollTop = 0;
   }
   if (dialog.showModal) {
-    for (const link of $$('[data-resume], .certificate-link')) {
+    for (const link of $$('[data-resume], .certificate-link, [data-result]')) {
       link.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (link.hasAttribute('data-resume')) {
-          preview({ title: 'Resume', source: 'assets/images/resume.webp', url: link.href, resume: true });
+          preview({ title: 'Resume', source: 'assets/images/resume.webp?v=6', url: link.href, resume: true });
+        } else if (link.hasAttribute('data-result')) {
+          const eventLink = link.closest('article').querySelector('.rank-line a');
+          preview({ title: 'Samsung Galaxy AI Treasure Hunt 2026', source: link.href, url: eventLink.href, result: true });
         } else {
           const row = link.closest('.credential');
-          preview({ title: $('h3', row).textContent, source: $('img', row).src, url: link.href });
+          preview({ title: $('h3', row).textContent, source: link.href, url: link.dataset.issuer });
         }
       });
     }
@@ -136,17 +141,31 @@
   }
 
   const copy = $('.copy');
-  if (navigator.clipboard?.writeText) {
-    copy.hidden = false;
-    let timer;
-    copy.addEventListener('click', async () => {
-      const status = $('#copy-status');
-      try {
-        await navigator.clipboard.writeText($('.email-line a').textContent);
-        status.textContent = 'Email copied';
-      } catch { status.textContent = 'Select the address to copy it.'; }
-      clearTimeout(timer);
-      timer = setTimeout(() => { status.textContent = ''; }, 2400);
-    });
-  }
+  const label = $('span', copy);
+  const status = $('#copy-status');
+  const address = $('.email-line a');
+  copy.hidden = false;
+  let timer;
+  copy.addEventListener('click', async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim());
+      label.textContent = 'Copied!';
+      copy.classList.add('copied');
+      status.textContent = 'Email copied';
+    } catch {
+      // Keep a useful fallback in embedded or clipboard-restricted browsers.
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Email selected. Use your device’s Copy command.';
+    }
+    timer = setTimeout(() => {
+      label.textContent = 'Copy Email';
+      status.textContent = '';
+      copy.classList.remove('copied');
+    }, 2500);
+  });
 })();
