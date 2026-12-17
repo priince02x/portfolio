@@ -63,8 +63,8 @@
   window.addEventListener('scroll', updateHeader, { passive: true });
   window.addEventListener('resize', updateHeader);
   $('[data-year]').textContent = new Date().getFullYear();
-  // Progressive reveals keep all text available when motion or scripting is disabled.
-  if (!reduced.matches && !Motion.paused && 'IntersectionObserver' in window) {
+  // Only section titles enter once. The rest of the page is readable immediately.
+  if (!reduced.matches && 'IntersectionObserver' in window) {
     const reveal = new IntersectionObserver(entries => {
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting) continue;
@@ -72,7 +72,7 @@
         reveal.unobserve(target);
       }
     }, { rootMargin: '0px 0px 8% 0px' });
-    $$('.reveal').forEach(element => {
+    $$('.metal:not(#name)').forEach(element => {
       if (element.getBoundingClientRect().top <= innerHeight) return;
       element.classList.add('waiting');
       reveal.observe(element);

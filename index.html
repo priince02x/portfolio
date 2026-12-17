@@ -19,25 +19,25 @@
   <link rel="preload" href="assets/fonts/Manrope_700Bold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/textures/earth.webp" as="image">
-  <link rel="stylesheet" href="styles/base.css?v=7">
-  <link rel="stylesheet" href="styles/home.css?v=9">
-  <link rel="stylesheet" href="styles/motion.css?v=8">
+  <link rel="stylesheet" href="styles/base.css?v=11">
+  <link rel="stylesheet" href="styles/home.css?v=11">
+  <link rel="stylesheet" href="styles/motion.css?v=11">
   <link rel="stylesheet" href="styles/gate.css">
-  <link rel="stylesheet" href="styles/interaction.css?v=8">
+  <link rel="stylesheet" href="styles/interaction.css?v=11">
   <script defer src="scripts/lock.js"></script>
   <script defer src="scripts/gate.js?v=8"></script>
-  <script defer src="scripts/motion.js?v=8"></script>
-  <script defer src="scripts/site.js?v=7"></script>
-  <script defer src="scripts/art.js?v=8"></script>
-  <script defer src="scripts/glyphs.js?v=7"></script>
-  <script defer src="scripts/type.js?v=8"></script>
-  <script defer src="scripts/interaction.js?v=8"></script>
+  <script defer src="scripts/motion.js?v=11"></script>
+  <script defer src="scripts/site.js?v=11"></script>
+  <script defer src="scripts/art.js?v=11"></script>
+  <script defer src="scripts/glyphs.js?v=11"></script>
+  <script defer src="scripts/type.js?v=11"></script>
+  <script defer src="scripts/interaction.js?v=11"></script>
   <script defer src="scripts/zones.js"></script>
   <script defer src="scripts/clock.js?v=3"></script>
   <script defer src="scripts/weather.js"></script>
   <script defer src="scripts/atmosphere.js"></script>
   <script defer src="scripts/planets.js"></script>
-  <script defer src="scripts/sky.js?v=7"></script>
+  <script defer src="scripts/sky.js?v=11"></script>
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -84,13 +84,6 @@
           <h1 id="name" class="metal" aria-label="Prince Kumar Patel">Prince<br><span>Kumar Patel</span></h1>
           <p class="profile">Computer Science &amp; Engineering (Data Science)<span>Techno Main Salt Lake, Kolkata</span></p>
           <p class="lead">I build web apps that help students choose courses and plan what to study next.</p>
-          <ul class="stack-strip" aria-label="Technologies in my coursework and team projects">
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#code"></use></svg>C</li>
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#python"></use></svg>Python</li>
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#js"></use></svg>JavaScript</li>
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#react"></use></svg>React</li>
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#sql"></use></svg>SQL</li>
-          </ul>
           <div class="actions">
             <a class="pill primary" href="#projects"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#grid"></use></svg>View Projects</a>
             <a class="pill outline" href="assets/Prince-Kumar-Patel.pdf?v=10" data-resume><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#file"></use></svg>Resume</a>
@@ -98,7 +91,6 @@
         </div>
         <div class="hero-foot">
           <div class="socials"><a href="https://github.com/priince02x" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#github"></use></svg></a><a href="https://www.linkedin.com/in/priince02x/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#linkedin"></use></svg></a><a href="mailto:patelpinku443@gmail.com" aria-label="Email Prince"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#mail"></use></svg></a></div>
-          <a class="scroll-hint" href="#about" aria-label="Scroll to About Me"><span class="mouse"></span>Scroll to explore</a>
           <div class="time-control" hidden>
             <button class="local-time" aria-label="Choose sky lighting" aria-expanded="false" aria-controls="time-choices" type="button">
               <svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#globe"></use></svg><span id="mode-label">Local time</span><span class="divider"></span><time data-clock></time>
@@ -128,15 +120,15 @@
 
     <section class="band" id="about" aria-labelledby="about-title">
       <div class="shell block about">
-        <div class="portrait-wrap reveal">
+        <div class="portrait-wrap">
           <figure class="portrait">
           <img src="assets/images/prince.webp" loading="lazy" width="880" height="880" alt="Prince Kumar Patel">
           <figcaption>Patna <span></span> Kolkata</figcaption>
           </figure>
         </div>
-        <div class="bio reveal">
+        <div class="bio">
           <h2 id="about-title" class="metal">About <span>Me</span></h2>
-          <p>I grew up in Patna and moved to Kolkata to study computer science at Techno Main Salt Lake. I’m in my second year, specialising in Data Science. I practise algorithms in C and use Python for coursework.</p>
+          <p>I grew up in Patna and moved to Kolkata to study computer science at Techno Main Salt Lake. I’m in my second year, specialising in Data Science. I like breaking a problem into steps I can test, then explaining the result in plain language.</p>
           <p>I built the ACI Computer Institute website so students could compare courses on their phones. For Smart India Hackathon, I pitched Cogni Learn and led our team in the college round. We wanted to help students decide what to revise after a wrong answer.</p>
           <p>I’m looking for internships in software development, data science or applied AI.</p>
           <a class="under" href="assets/Prince-Kumar-Patel.pdf?v=10" data-resume>View Resume</a>
@@ -157,25 +149,23 @@
     </section>
 
     <section class="shell block projects" id="projects" aria-labelledby="projects-title">
-      <div class="gallery-head reveal">
+      <div class="gallery-head">
         <h2 id="projects-title" class="metal">Featured <span>Projects</span></h2>
         <div class="gallery-tools" hidden>
           <button class="circle prev" type="button" aria-label="Previous project" aria-controls="project-row"></button>
           <button class="circle next" type="button" aria-label="Next project" aria-controls="project-row"></button>
         </div>
       </div>
-      <div class="project-row reveal" id="project-row" role="region" aria-label="Projects and upcoming work" tabindex="0">
+      <div class="project-row" id="project-row" role="region" aria-label="Featured project cards" tabindex="0">
         <article class="project" data-project="cogni">
           <a class="art" href="projects/cogni-learn.html" data-route="cogni" aria-label="Read the Cogni Learn case study">
-            <span class="studio" data-art="cogni">
-              <img src="assets/images/cogni.webp" data-base="assets/images/cogni-base.webp" width="1254" height="625" loading="lazy" alt="A glass book with glowing beads on curved threads">
-              <canvas aria-hidden="true"></canvas>
+            <span class="laptop">
+              <img src="assets/images/cogni-preview.jpg" width="1521" height="1560" loading="lazy" decoding="async" alt="Cogni Learn’s learning desk and the four stages of its study cycle">
             </span>
           </a>
           <p class="meta">Team Lead · SIH College Round</p>
           <h3>Cogni Learn</h3>
-          <p>Our prototype links practice questions to lessons and prerequisite topics so students can see what to revise after a mistake.</p>
-          <ul class="tags" aria-label="Tech stack"><li>React</li><li>TypeScript</li><li>TanStack Router</li><li>Supabase</li><li>Gemini AI</li></ul>
+          <p>I led our team in building a study tool that links missed questions to earlier lessons, so students know what to revise next.</p>
           <div class="project-links">
             <a class="under" href="projects/cogni-learn.html" data-route="cogni">Read Case Study <span aria-hidden="true">→</span></a>
             <a class="quiet" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#vercel"></use></svg>Live on Vercel</a>
@@ -183,74 +173,68 @@
         </article>
         <article class="project" data-project="aci">
           <a class="art" href="projects/aci.html" data-route="aci" aria-label="Read the ACI Computer Institute case study">
-            <span class="studio" data-art="aci">
-              <img src="assets/images/aci.webp" data-base="assets/images/aci-base.webp" width="1254" height="625" loading="lazy" alt="A laptop displaying a flowing blue and silver wave">
-              <canvas aria-hidden="true"></canvas>
+            <span class="laptop">
+              <img src="assets/images/aci-preview.jpg" width="1521" height="1220" loading="lazy" decoding="async" alt="ACI Computer Institute course comparison showing duration, eligibility and syllabus">
             </span>
           </a>
           <p class="meta">Frontend Developer</p>
           <h3>ACI Computer Institute</h3>
-          <p>A mobile-friendly catalogue for a training institute in Saran, Bihar. Students can compare syllabuses, check eligibility and send an enquiry.</p>
-          <ul class="tags" aria-label="Tech stack"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Responsive UI</li></ul>
+          <p>I built a course catalogue for an institute in Saran, Bihar. Students can compare courses and send an enquiry from their phones.</p>
           <div class="project-links">
             <a class="under" href="projects/aci.html" data-route="aci">Read Case Study <span aria-hidden="true">→</span></a>
             <a class="quiet" href="https://princeusa8647.github.io/acicomputermaker/" target="_blank" rel="noopener">Live Site</a>
             <a class="quiet repo-link" href="https://github.com/princeusa8647/acicomputermaker" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#github"></use></svg>GitHub</a>
           </div>
         </article>
-        <article class="project teaser orbit">
-          <div class="sculpture" aria-hidden="true"><video id="orbit" width="980" height="840" poster="assets/images/orbit.webp" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/media/orbit.mp4"></video></div>
-          <h3>Coming Soon</h3>
-        </article>
       </div>
       <div class="rail" aria-hidden="true" hidden><span></span></div>
     </section>
 
-    <section class="shell block split" id="skills" aria-labelledby="skills-title">
-      <div class="reveal"><h2 id="skills-title" class="metal">Technical <span>Skills</span></h2></div>
-      <div class="skill-list reveal">
-        <details open>
-          <summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#code"></use></svg> Programming &amp; Algorithms</summary>
+    <section class="shell block" id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="metal">Technical <span>Skills</span></h2>
+      <div class="skill-list">
+        <section>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#code"></use></svg> Programming &amp; Algorithms</h3>
           <div class="skill-body">
             <ul class="tags" aria-label="Programming skills"><li>C</li><li>Python</li><li>Java</li><li>Data structures</li><li>Algorithms</li></ul>
-            <p>I’ve implemented linked lists, trees and graph traversals in C. The <a class="inline-proof" href="https://github.com/priince02x/portfolio/blob/main/tests/check.py" target="_blank" rel="noopener">Python checks</a> for this site catch broken links and missing assets.</p>
+            <p>I implemented linked lists and graph traversals in C. My <a class="inline-proof" href="https://github.com/priince02x/portfolio/blob/main/tests/check.py" target="_blank" rel="noopener">Python checks</a> for this site catch broken links and missing assets.</p>
           </div>
-        </details>
-        <details>
-          <summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#layers"></use></svg> Web Development</summary>
+        </section>
+        <section>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#layers"></use></svg> Web Development</h3>
           <div class="skill-body">
             <ul class="tags" aria-label="Web development skills"><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Responsive UI</li></ul>
             <p>I built <a class="inline-proof" href="projects/aci.html" data-route="aci">ACI’s course catalogue</a> with expandable sections so students can compare syllabuses on a phone.</p>
           </div>
-        </details>
-        <details>
-          <summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#chart"></use></svg> Data &amp; Analytics</summary>
+        </section>
+        <section>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#chart"></use></svg> Data &amp; Analytics</h3>
           <div class="skill-body">
             <ul class="tags" aria-label="Data and analytics skills"><li>SQL</li><li>Excel</li><li>Power BI</li><li>Azure AI</li></ul>
             <p>In class I compared one-hot and label encoding. My <a class="inline-proof" href="#credentials">IBM SkillsBuild coursework</a> covered importing, analysing and visualising data.</p>
           </div>
-        </details>
-        <details>
-          <summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#nodes"></use></svg> Team Project Stack</summary>
+        </section>
+        <section>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#nodes"></use></svg> Team Project Stack</h3>
           <div class="skill-body">
             <ul class="tags" aria-label="Technologies used by the team"><li>React</li><li>TypeScript</li><li>TanStack Router</li><li>Supabase</li><li>Gemini AI</li></ul>
-            <p>I proposed the revision workflow for <a class="inline-proof" href="projects/cogni-learn.html" data-route="cogni">Cogni Learn</a>, coordinated our team and supported development. Our prototype uses Supabase for data and supports Gemini for study questions.</p>
+            <p>I led the team behind <a class="inline-proof" href="projects/cogni-learn.html" data-route="cogni">Cogni Learn</a> and helped design how students revisit missed topics.</p>
           </div>
-        </details>
-        <details>
-          <summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#tools"></use></svg> Developer Tools</summary>
+        </section>
+        <section>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=7#tools"></use></svg> Developer Tools</h3>
           <div class="skill-body">
             <ul class="tags" aria-label="Developer tools"><li>GitHub</li><li>GitHub Pages</li><li>Vercel</li><li>Jupyter Notebook</li></ul>
             <p>I use Jupyter notebooks for Python exercises. I host the <a class="inline-proof" href="https://github.com/princeusa8647/acicomputermaker" target="_blank" rel="noopener">ACI website</a> on GitHub Pages and <a class="inline-proof" href="https://github.com/priince02x/portfolio" target="_blank" rel="noopener">this portfolio</a> on Vercel.</p>
           </div>
-        </details>
+        </section>
       </div>
     </section>
 
     <section class="band" id="credentials" aria-labelledby="cred-title">
       <div class="shell block">
-        <div class="reveal"><h2 id="cred-title" class="metal">Certifications</h2></div>
-        <ul class="certificate-list reveal">
+        <div><h2 id="cred-title" class="metal">Certifications</h2></div>
+        <ul class="certificate-list">
           <li class="credential">
             <img loading="lazy" src="assets/certificates/ibm.webp" width="92" height="65" alt="">
             <div><h3>Getting Started with Data</h3><p>IBM SkillsBuild<time datetime="2026-04">Apr 2026</time></p><p class="takeaway">Imported a dataset, explored it and used charts to communicate findings.</p></div>
@@ -291,10 +275,10 @@
     </section>
 
     <section class="shell block split involvement" id="experience" aria-labelledby="community">
-      <div class="reveal">
+      <div>
         <h2 id="community" class="metal">Experience <br><span>&amp; Achievements</span></h2>
       </div>
-      <div class="timeline reveal">
+      <div class="timeline">
         <article>
           <p class="meta">Founder &amp; Community Lead</p>
           <h3>Campus Growth Hub</h3>
@@ -323,7 +307,7 @@
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="shell block reveal contact-layout">
+      <div class="shell block contact-layout">
         <div class="contact-copy">
           <h2 id="contact-title" class="metal">Let’s <span>Talk</span></h2>
           <p>Hiring an intern, building a project or looking for a hackathon teammate? I’d love to hear from you.</p>

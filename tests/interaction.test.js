@@ -27,7 +27,7 @@ function controls(reduced = false) {
     matchMedia: () => ({matches:reduced})
   });
   function send(type, details = {}) {
-    listeners[type]({target:pill,pointerType:'mouse',isPrimary:true,button:0,
+    listeners[type]?.({target:pill,pointerType:'mouse',isPrimary:true,button:0,
       clientX:80,clientY:25,...details});
   }
   return {send, attrs, props, icon, draw:()=>frame?.()};
@@ -40,12 +40,9 @@ test('hover follows the pointer across an icon and resets completely on exit', (
   send('pointerover',{target:icon});
   draw();
   assert.ok(attrs.has('data-hover'));
-  assert.equal(props.get('--x'),'80.0%');
-  assert.equal(props.get('--move-x'),'0.90px');
   send('pointermove',{clientX:200,clientY:-10});
   draw();
-  assert.equal(props.get('--move-x'),'1.50px');
-  assert.equal(props.get('--move-y'),'-1.00px');
+  assert.equal(props.size,0,'the pill must stay in place');
   send('pointerout',{relatedTarget:{}});
   assert.equal(attrs.size,0);
   assert.equal(props.size,0);

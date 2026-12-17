@@ -1,4 +1,4 @@
-// One visibility-aware clock for the sky, portrait, illustrations and films.
+// One visibility-aware clock for the sky and the 3D name.
 const Motion = (() => {
   'use strict';
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,7 +22,7 @@ const Motion = (() => {
       const ease = 1 - Math.exp(-dt * 8);
       p.x += (p.tx - p.x) * ease;
       p.y += (p.ty - p.y) * ease;
-      task.time += dt * (1 + p.x * .32);
+      task.time += dt;
       // A finished animation can sleep until a resize, visibility or input change.
       try { task.idle = task.paint(task.time, p, dt) === false; }
       catch (error) { task.visible = false; console.error(error); }
@@ -78,5 +78,5 @@ const Motion = (() => {
   if (dialog) new MutationObserver(refresh).observe(dialog, {attributes:true, attributeFilter:['open']});
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   refresh();
-  return {add, get paused() { return paused; }, get suspended() { return paused || covered(); }};
+  return {add, get paused() { return paused; }};
 })();

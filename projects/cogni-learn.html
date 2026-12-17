@@ -13,24 +13,20 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cogni Learn | Prince Kumar Patel">
   <meta property="og:description" content="I proposed Cogni Learn and led the team behind it. Our prototype helps students work backwards from a missed question to the topic they need to revise.">
-  <meta property="og:image" content="https://priince02x.vercel.app/assets/images/cogni.webp">
+  <meta property="og:image" content="https://priince02x.vercel.app/assets/images/cogni-preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/favicon.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/images/cogni-base.webp" as="image">
-  <link rel="stylesheet" href="../styles/base.css?v=7">
-  <link rel="stylesheet" href="../styles/project.css?v=7">
-  <link rel="stylesheet" href="../styles/motion.css?v=8">
+  <link rel="stylesheet" href="../styles/base.css?v=11">
+  <link rel="stylesheet" href="../styles/project.css?v=11">
+  <link rel="stylesheet" href="../styles/motion.css?v=11">
   <link rel="stylesheet" href="../styles/gate.css">
-  <link rel="stylesheet" href="../styles/interaction.css?v=8">
+  <link rel="stylesheet" href="../styles/interaction.css?v=11">
   <script defer src="../scripts/lock.js"></script>
   <script defer src="../scripts/gate.js?v=8"></script>
-  <script defer src="../scripts/motion.js?v=8"></script>
-  <script defer src="../scripts/site.js?v=7"></script>
-  <script defer src="../scripts/art.js?v=8"></script>
-  <script defer src="../scripts/glyphs.js?v=7"></script>
-  <script defer src="../scripts/type.js?v=8"></script>
-  <script defer src="../scripts/interaction.js?v=8"></script>
+  <script defer src="../scripts/site.js?v=11"></script>
+  <script defer src="../scripts/interaction.js?v=11"></script>
+  <script defer src="../scripts/practice.js?v=1"></script>
 </head>
 <body id="top" class="case-page" data-project="cogni">
   <a class="skip" href="#main">Skip to content</a>
@@ -60,39 +56,47 @@
           <p>I proposed Cogni Learn and led the team behind it. Our prototype helps students work backwards from a missed question to the topic they need to revise.</p>
           <div class="actions">
             <a class="pill primary" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=7#vercel"></use></svg>Live on Vercel</a>
+            <a class="pill outline" href="#practice" data-try hidden>Try an example</a>
             <a class="pill outline" href="../index.html#projects" data-route="cogni" data-back>All Projects</a>
           </div>
         </div>
-        <div class="case-cover">
-          <span class="studio" data-art="cogni">
-            <img src="../assets/images/cogni.webp" data-base="../assets/images/cogni-base.webp" width="1254" height="625" fetchpriority="high" alt="A glass book with glowing beads on curved threads">
-            <canvas aria-hidden="true"></canvas>
+        <a class="case-cover" href="../assets/images/cogni-preview.jpg" target="_blank" rel="noopener" aria-label="Open full-size project screenshot">
+          <span class="laptop">
+            <img src="../assets/images/cogni-preview.jpg" width="1521" height="1560" fetchpriority="high" decoding="async" alt="Cogni Learn’s learning desk and the four stages of its study cycle">
           </span>
-        </div>
+        </a>
       </header>
       <dl class="facts">
         <div><dt>My Role</dt><dd>Team Lead</dd></div>
         <div><dt>Context</dt><dd>Smart India Hackathon · College Round</dd></div>
         <div><dt>Team Tech Stack</dt><dd><ul class="tags" aria-label="Tech stack"><li>React</li><li>TypeScript</li><li>TanStack Router</li><li>Supabase</li><li>Gemini AI</li></ul></dd></div>
       </dl>
-      <section class="story reveal">
+      <section class="story">
         <h2>What should I revise next?</h2>
         <div><p>When I miss a practice question, I want to know which concept to revisit. A score alone rarely gives me that answer.</p><p>Our team built Cogni Learn for the internal round of Smart India Hackathon at Techno Main Salt Lake. We connected practice questions with a map of topics and their prerequisites.</p></div>
       </section>
-      <section class="story contribution reveal">
+      <section class="story contribution">
         <div>
           <h2>My contribution</h2>
           <p>I proposed linking mistakes to earlier topics, coordinated the team during our college round and supported development. Our goal was to show students why a particular lesson was worth revisiting after a test.</p>
           <p>Our team used React and TypeScript for the interface, TanStack Router for navigation and Supabase for data. The study assistant supports Gemini and can draw on relevant textbook passages.</p>
         </div>
-        <figure class="case-screen">
-          <a href="../assets/images/cogni-desk.jpg" target="_blank" rel="noopener" aria-label="Open full-size project screenshot">
-            <img loading="lazy" decoding="async" src="../assets/images/cogni-desk.jpg" width="1506" height="800" alt="Cogni Learn homepage showing the learning desk, a physics lesson in progress and a daily practice streak">
-          </a>
-          <figcaption>The learning desk gives students a way back into an unfinished lesson.</figcaption>
-        </figure>
+        <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
+          <p class="label">Interactive example</p>
+          <h3 id="practice-title">From a mistake to a lesson</h3>
+          <label for="topic">Choose a topic</label>
+          <select id="topic">
+            <option value="current">Physics · Ohm’s law</option>
+            <option value="slope">Maths · Slope of a line</option>
+          </select>
+          <fieldset>
+            <legend id="question"></legend>
+            <div id="answers"></div>
+          </fieldset>
+          <p id="review" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
       </section>
-      <section class="story reveal">
+      <section class="story">
         <h2>How revision works</h2>
         <div class="journey">
           <section><h3>Start with a topic</h3><p>The workspace organises learning into subjects and chapters. Students can read a lesson and ask a question about the material.</p></section>
@@ -100,17 +104,17 @@
           <section><h3>Pick up where you left off</h3><p>The backlog view brings unfinished topics together. Daily practice and monthly progress give learners a reason to revisit them.</p></section>
         </div>
       </section>
-      <section class="story reveal">
+      <section class="story">
         <h2>What I learned</h2>
         <div><p>It’s easy to show how much a student has completed. The harder design decision is how to explain why two topics are connected. I’d make that explanation visible beside the practice result.</p></div>
       </section>
-      <section class="story reveal">
+      <section class="story">
         <h2>What I’d test next</h2>
         <div><p>I’d ask students to use the prototype after a practice test and explain why they chose their next topic. A clear explanation would tell us more about the guidance than an XP total alone.</p><a class="under" href="https://cogni-learn-forge.vercel.app/" target="_blank" rel="noopener">Explore on Vercel</a></div>
       </section>
     </article>
-    <nav class="next-project reveal" aria-label="More work">
-      <a data-route="aci" href="aci.html"><img loading="lazy" alt="" src="../assets/images/aci.webp" width="1254" height="625">
+    <nav class="next-project" aria-label="More work">
+      <a data-route="aci" href="aci.html"><img loading="lazy" alt="" src="../assets/images/aci-preview.jpg" width="1521" height="1220">
         <span><small class="label">Next Project</small>ACI Computer Institute</span>
       </a>
     </nav>

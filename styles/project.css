@@ -14,7 +14,7 @@
 .case-intro .actions {gap:.7rem}
 .case-intro .pill {padding:.86rem 1.25rem;min-height:3.18rem;font-size:.96rem}
 .case-cover,.case-screen {width:100%;max-width:31rem;justify-self:center}
-.case-cover {border-radius:1.2rem;border:1px solid var(--line);box-shadow:0 22px 64px -32px #000b}
+.case-cover {cursor:zoom-in;border-radius:1.2rem;border:1px solid var(--line);box-shadow:0 22px 64px -32px #000b}
 .facts {
   display:grid;grid-template-columns:.8fr 1fr 1.5fr;gap:2.2rem;
   padding-block:clamp(2rem,3.2vw,3.25rem);border-top:1px solid var(--line)
@@ -43,7 +43,7 @@ dd {font-size:1.1rem}
   border:1px solid var(--line);border-radius:1.1rem;margin-bottom:var(--gap);
   padding:clamp(.6rem,1.2vw,1rem);overflow:hidden
 }
-.next-project img {width:min(31%,12rem);border-radius:.7rem}
+.next-project img {width:min(31%,12rem);aspect-ratio:1.85;object-fit:cover;object-position:top;border-radius:.7rem}
 .next-project span {font:700 clamp(1.1rem,2.35vw,2.25rem)/1.13 var(--heading);letter-spacing:-.035em}
 .next-project .label {margin-bottom:.45rem}
 @media(max-width:1130px) {
@@ -63,12 +63,35 @@ dd {font-size:1.1rem}
   .case-overview {padding-top:calc(var(--bar) + 2rem);padding-bottom:2rem}
   .case-cover {max-width:min(88%,21rem)}
   .case-intro .actions {gap:.55rem}
-  .case-page[data-project="aci"] .case-intro .actions {display:grid;grid-template-columns:auto 1fr}
-  .case-page[data-project="aci"] .case-intro .actions [data-back] {grid-column:1/-1}
+  .case-page .case-intro .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case-page .case-intro .actions [data-back] {grid-column:1/-1}
   .next-project .label {font-size:.73rem}
   .case-intro .pill {padding-inline:.85rem;font-size:.87rem}
   .case-screen figcaption {font-size:.88rem}
 }
 @media(max-width:355px) {
-  .case-intro .pill {padding-inline:.7rem}
+  .case-intro .pill {padding-inline:.4rem;font-size:.83rem}
+  .case-intro .pill .icon {display:none}
 }
+
+/* The case study example belongs to the portfolio and runs without sign-in. */
+.practice {
+  background:linear-gradient(145deg,#0d222a,#0a141a);border:1px solid #385159;
+  border-radius:1.2rem;padding:clamp(1.1rem,3vw,2rem);scroll-margin-top:2rem;
+  min-width:0;max-width:32rem;width:100%;justify-self:center
+}
+.practice .label {color:#85dfd3;font:500 .8rem/1.4 var(--mono);margin-bottom:.55rem}
+.practice label {display:block;color:#c2dcd9;margin:1rem 0 .35rem;font-size:.92rem}
+.practice select,.practice button {
+  padding:.65rem .8rem;min-height:2.8rem;background-color:#09141b;
+  font:inherit;color:var(--ink);border:1px solid #56727a;border-radius:.6rem
+}
+.practice select {width:100%}
+.practice fieldset {border:0;padding:0;min-width:0;margin:1.1rem 0 0}
+.practice legend {padding:0;font-weight:600;line-height:1.5}
+#answers {display:flex;gap:.52rem;flex-wrap:wrap;margin-top:.85rem}
+#answers button {flex:1;white-space:nowrap}
+#answers button:is([data-hover],:focus-visible,:active) {border-color:#a5ebec;background:#1c3842}
+#answers [aria-pressed="true"][data-result="correct"] {border-color:#70f0ce;background:#0b493f}
+#answers [aria-pressed="true"][data-result="retry"] {border-color:#f1ca88;background:#46321c}
+.practice #review {font-size:1rem;line-height:1.5;margin:1rem 0 0;min-height:4.5em;color:#d3e5e7}

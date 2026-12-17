@@ -13,7 +13,7 @@ Personal portfolio for a computer science and data science student in Kolkata. T
 - `index.html` contains the homepage, contact links and credential records.
 - `projects/` contains the two project pages.
 - `styles/` holds the design system, section layouts, responsive rules and motion styles.
-- `scripts/` handles navigation, dialogs, media playback and the interactive sky.
+- `scripts/` handles navigation, dialogs, the practice example and the interactive sky.
 - `assets/` contains the web fonts, original visual direction, certificates, Resume and motion assets.
 
 ## Deploy
@@ -22,7 +22,7 @@ Serve the repository root on a static host with HTTPS. On Vercel choose Other, l
 
 ## Maintain
 
-Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the selectable text in the resume-document template in sync. Both use the public portfolio URL [priince02x.vercel.app](https://priince02x.vercel.app/). When changing a project stack, update the card, case study and PDF together. Replace the next-project artwork only when a project is ready to share.
+Change personal copy directly in the HTML. When replacing a certificate, update its image and issuer link together. Keep the PDF and the selectable text in the resume-document template in sync. Both use the public portfolio URL [priince02x.vercel.app](https://priince02x.vercel.app/). When changing a project stack, update the skills list, case study and PDF together. Capture each public project page as a local JPEG. Use the same file for the card and the case study, including its original dimensions.
 
 ## Interaction and accessibility
 
@@ -40,15 +40,15 @@ Select Local time to preview Sunrise, Daylight, Sunset or Midnight. Select Autom
 
 ### Motion and navigation
 
-The site is silent. The operating system’s reduced motion setting disables the gate, letter movement and continuous animation. The sky, portrait and illustrations stop drawing off screen, in a hidden tab or behind the document viewer. If textures are unavailable the original landscape remains visible.
+The site is silent. The operating system’s reduced motion setting disables the gate, letter movement and continuous animation. The sky and name stop drawing off screen, in a hidden tab or behind the document viewer. The planet stays centred while the surface rotates. The portrait moves only on hover. If textures are unavailable the original landscape remains visible.
 
-The name uses extruded Manrope outlines. The main headings on all three pages use Space Grotesk. Light moves over the letters once when they enter the viewport. Move the pointer over a letter to tilt it, or over the dot on the i in Prince to see its orbit. Section headings move 40% less than the hero. Subheadings settle once and achievement numbers remain static. The text remains selectable and available to screen readers. Printing, forced colours and browsers without canvas use the original headings.
+The name uses extruded Manrope outlines. The letters stay on a common baseline. The dot on the i in Prince shows a small orbit on hover. Section headings use Space Grotesk and fade in once. Subheadings and achievement numbers remain static. The text remains selectable and available to screen readers. Printing, forced colours and browsers without canvas use the original headings.
 
 ACI sends a blue wave into the central lock. Cogni Learn uses violet threads and glass beads. The leaves close in 230 ms on the current page and open in 520 ms on the destination. Document loading time is separate. The transition uses a short-lived session storage entry with the destination path, animation direction, project and timestamp. Direct links and modified clicks use the browser’s normal navigation.
 
-Buttons react to pointer position, keyboard focus and touch presses. Only the primary groups of pill buttons follow the pointer. See `scripts/interaction.js` and `styles/interaction.css` for feedback and reset behaviour.
+Buttons respond to hover, focus and touch with colour. Only primary actions lift one pixel on hover. See `scripts/interaction.js` and `styles/interaction.css` for feedback and reset behaviour.
 
-The two case studies take priority over a smaller upcoming project preview that plays at 0.6× speed at rest. On narrow screens, the projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume opens as responsive, selectable HTML with text zoom. The same dialog offers image zoom for certificates and the event result. Escape closes the viewer. Local certificate files are available without signing in. The verification link opens the issuer page. Copy Email uses the Clipboard API on HTTPS and selects the address if the browser rejects the request.
+Both case studies use local screenshots that scroll on hover or keyboard focus. The interactive exercise in the Cogni Learn case study is a standalone example. It stores no answers and needs no account. On narrow screens, the projects row supports swipe, drag, previous and next controls, arrow keys, Home and End. The two project pages and all external links work without JavaScript. The Resume opens as responsive, selectable HTML with text zoom. The same dialog offers image zoom for certificates and the event result. Escape closes the viewer. Local certificate files are available without signing in. The verification link opens the issuer page. Copy Email uses the Clipboard API on HTTPS and selects the address if the browser rejects the request.
 
 ## Code walkthrough
 
@@ -56,7 +56,7 @@ The two case studies take priority over a smaller upcoming project preview that 
 2. Use `styles/base.css` for shared typography, spacing and navigation. The dark gradient in `styles/home.css` extends to the measured end of the text. Keep it in place when updating imagery.
 3. Start with `scripts/motion.js` for pointer input, reduced motion and visibility. Navigation and document previews are in `scripts/site.js`.
 4. Inspect `scripts/clock.js` for wall time and solar position. The public-domain IANA city table is in `scripts/zones.js`. Weather requests and drawing are in `scripts/weather.js` and `scripts/atmosphere.js`. `scripts/planets.js` projects the surface maps onto two spheres. `scripts/sky.js` combines sunlight, orbital depth, atmospheric glow and the four mountain backgrounds.
-5. Open `scripts/art.js` for the laptop wave, glass book, portrait, animated Orbit poster and scroll controls.
+5. Open `scripts/art.js` for the project row controls, `styles/base.css` for laptop previews and `scripts/practice.js` for the revision example.
 6. See `scripts/lock.js` for the plates and rotating rings, `scripts/gate.js` for navigation and `styles/gate.css` for the hinges.
 7. `scripts/type.js` projects the letter outlines from `scripts/glyphs.js`. The generated file is checked in. After editing a 3D heading, run `python3 tools/letterforms.py` with fontTools, Brotli and GDAL installed. It reads the headings from all three HTML files.
 8. Run `python3 tests/check.py` and `node --test tests/*.test.js` from the root. Run `node --check` on each browser script. These checks cover local links, media, structure, minute rollover, time zones, scene transitions, offline fallback, permission changes and colour contrast. Also review the layout on a small phone and a wide screen.

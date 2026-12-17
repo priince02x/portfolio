@@ -167,7 +167,7 @@
     const amount=(e.clientX-drag.x)/r;
     turns=drag.spin-amount*.22;
     orbit=drag.theta-amount*1.55;
-    tilt=Math.max(-.46,Math.min(.46,(e.clientY-drag.y)/r*.55));
+    tilt=Math.max(-.18,Math.min(.18,(e.clientY-drag.y)/r*.24));
   });
   function release(){drag=null;hit.classList.remove('dragging');}
   hit.addEventListener('lostpointercapture',release);
@@ -220,8 +220,8 @@
     const warm=sunrise+sunset;
     const cover=report?.clouds || 0;
     const sunlightStrength=(1-dark)**2 * clamp(1-(cover/.9)**2);
-    if(!drag){turns+=dt/88;orbit-=dt*TAU/30;tilt*=Math.exp(-dt*2.7);}
-    const angle=phase*TAU/4+.19*cos(phase*TAU/4)+.095*sin(time*.37)+p.x*.17;
+    if(!drag){turns+=dt/122;orbit-=dt*TAU/44;tilt*=Math.exp(-dt*2.7);}
+    const angle=phase*TAU/4+.19*cos(phase*TAU/4)+.04*sin(time*.28);
     const radius=r*(1.031+.077*warm-.12*dark);
     const sx=-cos(angle)*radius, sy=-sin(angle)*radius;
     const lightColor=[
@@ -229,7 +229,7 @@
       224*bright+169*sunrise+113*sunset+175*dark,
       255*bright+81*sunrise+94*sunset+220*dark
     ].map(Math.round).join(',');
-    const orientation=-.286+tilt+p.y*.122;
+    const orientation=-.286+tilt;
     const azimuth=angle+.30*cos(angle)-orientation;
     const depth=bright*.63-warm*.29-dark*1.47;
     const factor=1/Math.hypot(1,depth);
@@ -252,11 +252,11 @@
     for(const [x,y,size,t] of stars){
       ctx.globalAlpha=(1-cover)*(.10+dark*.67+warm*.26)*(.55+.43*sin(time*(.85+size)+t));
       const a=.58+size*1.29;
-      ctx.fillRect(x*W+sin(t+time*.13)*4+p.x*size*8,y*H+cos(t+time*.17)*3+p.y*size*7,a,a);
+      ctx.fillRect(x*W+sin(t+time*.13)*4+p.x*size*2,y*H+cos(t+time*.17)*3+p.y*size*7,a,a);
     }
     ctx.globalAlpha=1;
     ctx.save();
-    ctx.translate(cx+p.x*r*.038,cy+p.y*r*.032+sin(time*.36)*r*.013);
+    ctx.translate(cx,cy);
     glow(0,0,r*1.52,'39,126,255',[[0,0],[.62,.78],[.66,.86],[.68,.49],[.79,.13],[1,0]]);
     sunlight(sx,sy,lightColor,sunlightStrength,false);
     track(false);

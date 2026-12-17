@@ -81,9 +81,14 @@ class Website(unittest.TestCase):
         self.assertEqual([b["data-mode"] for b in modes], ["auto", "0", "1", "2", "3"])
         self.assertEqual([b["data-mode"] for b in modes if b["aria-pressed"] == "true"], ["auto"])
         cards = [a["class"] for a in page.all("article") if a.get("class", "").startswith("project")]
-        self.assertEqual(cards[:2], ["project", "project"])
-        self.assertEqual(sum("teaser" in a for a in cards), 1)
-        self.assertEqual([a["data-art"] for _, a in page.tags if "data-art" in a], ["cogni", "aci"])
+        self.assertEqual(cards, ["project", "project"])
+        self.assertFalse(page.all("video"))
+        previews = [el["src"] for el in page.all("img") if el["src"].endswith("-preview.jpg")]
+        self.assertEqual(previews, ["assets/images/cogni-preview.jpg", "assets/images/aci-preview.jpg"])
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("scroll-hint", source)
+        self.assertNotIn("stack-strip", source)
+        self.assertNotIn("Coming Soon", source)
         self.assertEqual(len(list((ROOT / "assets/sky").glob("phase-*.webp"))), 4)
         for name in ["earth", "sea", "night", "clouds", "moon"]:
             header = (ROOT / "assets/textures" / f"{name}.webp").read_bytes()[:12]
@@ -142,8 +147,10 @@ class Website(unittest.TestCase):
             self.assertNotIn("résumé", source.lower())
             for title in re.findall(r"<(?:h[123]|summary)\b[^>]*>(.+?)</(?:h[123]|summary)>", source):
                 self.assertFalse(re.sub(r"<[^>]*>", "", title).strip().endswith("."), title)
-            for asset in ("type.js", "interaction.js", "interaction.css"):
+            for asset in ("interaction.js", "interaction.css"):
                 self.assertIn(asset, source, path)
+            self.assertEqual("type.js" in source, path.name == "index.html")
+            self.assertEqual("glyphs.js" in source, path.name == "index.html")
             self.assertTrue(any(a["href"].endswith("#experience") for a in page.all("a")))
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         for label in ("Resume", "View Resume", "Download Resume"):
@@ -157,10 +164,21 @@ class Website(unittest.TestCase):
             self.assertIn("Read Case Study", card)
             path = ROOT / re.search(r'href="(projects/.+?html)"', card)[1]
             article = path.read_text(encoding="utf-8")
-            self.assertIn('class="case-screen', article)
+            self.assertIn('class="case-cover"', article)
+            self.assertIn(f'assets/images/{name}-preview.jpg', card)
+            self.assertIn(f'assets/images/{name}-preview.jpg', article)
+            self.assertNotIn("data-art", article)
+            if name == "aci":
+                self.assertIn('class="case-screen"', article)
+            else:
+                self.assertIn('href="#practice"', article)
+                self.assertIn('id="practice"', article)
+                self.assertIn('practice.js', article)
             self.assertIn('href="' + re.search(r'class="quiet" href="(.*?)"', card)[1] + '"', article)
-            stack = re.search(r'<ul class="tags".*?</ul>', card, re.S)[0]
-            self.assertIn(stack, article)
+            self.assertNotIn('class="tags"', card)
+            label = "Web development skills" if name == "aci" else "Technologies used by the team"
+            stack = re.search(rf'<ul class="tags" aria-label="{label}">(.*?)</ul>', home, re.S)[1]
+            self.assertIn(f'<ul class="tags" aria-label="Tech stack">{stack}</ul>', article)
             self.assertEqual("github.com/" in card, name == "aci")
         self.assertGreaterEqual(home.count('class="inline-proof"'), 6)
 
@@ -238,10 +256,13 @@ class Website(unittest.TestCase):
         schema = re.search(r'<script type="application/ld\+json">(.+?)</script>', main.read_text(encoding="utf-8"), re.S)
         self.assertEqual(json.loads(schema[1])["name"], "Prince Kumar Patel")
         self.assertTrue((ROOT / "assets/Prince-Kumar-Patel.pdf").read_bytes().startswith(b"%PDF-"))
-        video = home.all("video")[0]
-        for key in ("muted", "playsinline", "loop", "poster"):
-            self.assertIn(key, video)
-        self.assertTrue((ROOT / video["data-src"]).read_bytes()[4:8] == b"ftyp")
+
+    def test_skills_available_without_expanding_controls(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        skills = source.split('id="skills"', 1)[1].split('id="credentials"', 1)[0]
+        self.assertNotIn("<details", skills)
+        self.assertEqual(skills.count('class="skill-body"'), 5)
+        self.assertEqual(skills.count('class="tags"'), 5)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 // letter outline separately, keeping the original heading for layout and selection.
 (() => {
   'use strict';
-  if (!window.Path2D || !window.ResizeObserver || typeof SpaceGroteskLetters === 'undefined' || !document.fonts) return;
+  if (!window.Path2D || !window.ResizeObserver || typeof ManropeLetters === 'undefined' || !document.fonts) return;
   const { sin, cos, exp, PI } = Math;
   const limit = n => Math.max(0, Math.min(1,n));
   const smooth = x => limit(x)**2 * (3-2*limit(x));
@@ -38,18 +38,16 @@
   }
 
   function drawLetter(c, letter, wait, focus, aim, sweep, tint) {
-    const {shape,x,y,order,hero,accent,violet}=letter;
+    const {shape,x,y}=letter;
     const {face,walls}=shape;
-    const flip = order%2 ? 1 : -1;
-    const yaw = (hero ? -.125 : -.081) + wait*flip*.39 + focus*(aim*.28-.09);
-    const pitch = (hero ? .248 : .175) + wait*(.16+.12*sin(order)) + focus*.16;
-    const scale = 1 + wait*(.06*flip-.105) + focus*.055;
+    // Keep a common baseline throughout the entrance.
+    const yaw = -.125 + wait*.05 + focus*(aim*.18-.04);
+    const pitch = .248 + wait*.055 + focus*.08;
     // The same 3D rotation is applied to the outline and its extrusion vector.
     const a=cos(yaw), b=sin(yaw)*sin(pitch), d=cos(pitch);
-    const depth=hero ? .156 : .134, vy=depth*sin(pitch)/d, vx=(-depth*sin(yaw)*d-b*vy)/a;
+    const depth=.156, vy=depth*sin(pitch)/d, vx=(-depth*sin(yaw)*d-b*vy)/a;
     c.save();
-    c.translate(x, y+wait*.153*flip - .066*focus);
-    c.scale(scale,scale);
+    c.translate(x,y);
     c.transform(a,0,b,d,0,0);
     c.lineJoin='round';
     c.save();
@@ -85,11 +83,7 @@
     c.strokeStyle=rim; c.lineWidth=.016; c.stroke(face);
     const glint = .105*focus*aim;
     const faceLight=c.createLinearGradient(-.08,-.365+glint,.045,.353+glint);
-    c.fillStyle=gradient(faceLight,accent ? (violet ? [
-      [0,'#faf2ff'],[.42,'#d6baff'],[.67,'#ccacff'],[1,'#aa87fc']
-    ] : [
-      [0,'#d6edff'],[.3,'#99d5ff'],[.56,'#78baff'],[.69,'#96caff'],[1,'#568bff']
-    ]) : [
+    c.fillStyle=gradient(faceLight,[
       [0,'#ffffff'],[.29,'#f1f7ff'],[.54,'#d8e6fa'],[.68,'#f7fbff'],[1,'#c3daff']
     ]);
     c.fill(face);
@@ -97,7 +91,7 @@
     const band = sweep-x;
     if (Math.abs(band)<1.26 || focus>.01) {
       const shift=Math.abs(band)<1.26 ? band : aim*.37;
-      c.globalAlpha=Math.abs(band)<1.26 ? (hero ? .98 : .48) : focus*.86;
+      c.globalAlpha=Math.abs(band)<1.26 ? .42 : focus*.55;
       c.fillStyle=gradient(c.createLinearGradient(shift-.54,-.2,shift+.54,.2),[
         [0,'#fff0'],[.30,'rgba('+tint+',.22)'],[.53,'white'],[.69,'#ffffffba'],[1,'#fff0']
       ]);
@@ -112,7 +106,7 @@
     const near = cursor.active*limit(1-Math.hypot(cursor.x-x,cursor.y-y)/.75);
     const r=.078*(1+.14*near)*(.78+.22*entry);
     c.save();
-    c.translate(x+(cursor.x-x)*near*.15,y+(cursor.y-y)*near*.09-.1*(1-entry));
+    c.translate(x+(cursor.x-x)*near*.15,y+(cursor.y-y)*near*.09);
     c.scale(r,r);
     const flare=gradient(c.createRadialGradient(0,0,.6,0,0,2.52),[[0,'#176fffba'],[1,'#123aff00']]);
     c.fillStyle=flare;c.fillRect(-3,-3,6,6);
@@ -159,7 +153,7 @@
     redraw.forEach(fn=>fn());
   });
 
-  function mount(el,hero) {
+  function mount(el) {
     const canvas=document.createElement('canvas');
     const ctx=canvas.getContext('2d');
     if (!ctx) return;
@@ -167,10 +161,8 @@
     canvas.setAttribute('aria-hidden','true');
     el.append(canvas);
     const cursor={x:0,y:0,active:0};
-    const alphabet=hero ? ManropeLetters : SpaceGroteskLetters;
-    const violet=Boolean(el.closest('[data-project="cogni"]'));
-    const pad=.29, duration=hero ? 1.42 : .65;
-    const strength=hero ? 1 : .6;
+    const alphabet=ManropeLetters;
+    const pad=.29, duration=.88;
     let over=false, glyphs=[], dot, scale, elapsed=0;
 
     function fit() {
@@ -194,9 +186,9 @@
           const rect=range.getBoundingClientRect();
           const left=(rect.left-box.left)*layoutScale/em;
           const row=Math.floor((rect.top+rect.height/2-box.top)*layoutScale/(em*line));
-          const base=(row+.5)*line+(hero ? .382 : .356);
+          const base=(row+.5)*line+.382;
           let paths=alphabet[char];
-          if(hero && char==='i'){
+          if(char==='i'){
             // Keep the stem. The glass dot replaces just the small upper outline.
             const mark=paths.find(path=>Math.max(...path.filter((_,i)=>i%2)) < -1120);
             if (mark) {
@@ -207,8 +199,7 @@
             }
           }
           const shape=geometry(paths);
-          const accent=!hero && node.parentElement.tagName==='SPAN';
-          glyphs.push({shape,x:left+shape.x,y:base+shape.y,order:glyphs.length,hero,accent,violet});
+          glyphs.push({shape,x:left+shape.x,y:base+shape.y,order:glyphs.length});
         }
       }
       scale=em*Math.min(2.5,Math.max(1.6,devicePixelRatio || 1));
@@ -232,14 +223,13 @@
       const entry=limit(elapsed/duration);
       const sweep=(entry-.13)*(w+3)/.85-1.5;
       ctx.clearRect(-pad,-pad,canvas.width/scale+.01,canvas.height/scale+.01);
+      const wait=1-smooth(entry/.68);
       for (const letter of glyphs) {
-        const delay=letter.order*(hero ? .32 : .22)/glyphs.length;
-        const wait=strength*(1-smooth((entry-delay)/.58));
         const dx=cursor.x-letter.x,dy=cursor.y-letter.y;
-        const focus=strength*cursor.active*exp(-3.5*(dx*dx+dy*dy));
-        drawLetter(ctx,letter,wait,focus,dx,sweep,violet?[196,152,255]:tint);
+        const focus=.32*cursor.active*exp(-3.5*(dx*dx+dy*dy));
+        drawLetter(ctx,letter,wait,focus,dx,sweep,tint);
         if(dot && dot.order===letter.order) {
-          drawDot(ctx,{x:dot.x,y:dot.y-.066*focus},cursor,elapsed,smooth(entry/.58));
+          drawDot(ctx,{x:dot.x,y:dot.y},cursor,elapsed,smooth(entry/.58));
         }
       }
       el.classList.add('sculpted');
@@ -264,37 +254,8 @@
     new ResizeObserver(fit).observe(el);
     fit();
   }
-  for (const [selector,font] of [['#name','Manrope'],['.metal:not(#name)','"Space Grotesk"']]) {
-    const headings=document.querySelectorAll(selector);
-    if(!headings.length)continue;
-    document.fonts.load('700 64px '+font).then(fonts=>{
-      if(fonts.length)headings.forEach(el=>mount(el,el.id==='name'));
-    }).catch(()=>{ /* The original heading remains visible and selectable. */ });
-  }
-})();
-
-// Subtitles enter once. Text stays accessible without animation.
-(() => {
-  if(Motion.paused || !('IntersectionObserver' in window))return;
-  const intro=document.querySelector('.intro .lead');
-  let sequence=0;
-  for(const node of Array.from(intro?.childNodes || [])){
-    if(node.nodeType!==Node.TEXT_NODE)continue;
-    node.replaceWith(...node.data.split(/(\s+)/).map(text=>{
-      if(!text.trim())return text;
-      const word=document.createElement('span');
-      word.style.setProperty('--delay',(sequence++ * 34)+'ms');
-      word.textContent=text;
-      return word;
-    }));
-  }
-  const once=new IntersectionObserver(entries=>{
-    for (const {target,isIntersecting} of entries) {
-      if(!isIntersecting)continue;
-      target.classList.add('in-view');
-      once.unobserve(target);
-    }
-  },{threshold:.08});
-  const elements=document.querySelectorAll('h3,.story h2,.meta,.label,.facts dt,.grades dt,.profile,summary,.next-project span');
-  for(const el of elements)once.observe(el);
+  const title=document.querySelector('#name');
+  if(title)document.fonts.load('700 64px Manrope').then(fonts=>{
+    if(fonts.length)mount(title);
+  }).catch(()=>{ /* Leave the selectable name in place. */ });
 })();
